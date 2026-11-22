@@ -1,0 +1,79 @@
+
+.component-body {
+    container: armContainer / size ;
+
+}
+
+
+
+@container armContainer {
+
+    #topTwoRowsDiv {
+        div>button{
+            font-size: 1.9cqw;
+        }
+        select{
+            font-size: 2cqw;
+        }
+        div>label {
+            font-size: 2cqw;
+        }
+        input {
+            font-size: 2cqw;
+        }
+    }
+
+    #sliderDiv{
+        grid-template-columns: min-content auto 8cqw;
+        
+        p {
+            font-size: 2cqw;
+        }
+        input{
+            font-size: 2cqw;
+        }
+        input[type=range]{
+            height: 2cqw;
+        }
+    
+    }
+
+    #gamepadScheme {
+        p {
+            font-size: 2cqw !important; 
+        }
+        input {
+            font-size: 2cqw !important;
+            width: 8cqw;
+        }
+        input[type=range] {
+            width: 100% !important;
+        }
+    }
+
+    #limitStatusTable {
+        width: 49cqw;
+        grid-template-columns: repeat(9, 5.55cqw);
+        p {
+            font-size: 2cqw;
+        }
+    }
+
+    #armDataTable{
+        width:49cqw;
+        grid-template-columns: repeat(4, 12);
+        p {
+            font-size: 2cqw;
+        }
+    }
+}
+
+#limitStatusTable {
+    p,div {
+        width:100%;
+        height:80%;
+    }
+    input {
+        width: 80%;
+    }
+}

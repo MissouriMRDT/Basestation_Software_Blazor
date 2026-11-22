@@ -3,6 +3,7 @@
     container: advAutoTypeWindow / size;
     display: grid;
     grid-template-rows: auto auto auto;
+    word-wrap: break-word;
 }
 
 @container advAutoTypeWindow (min-height: 10px) {
@@ -10,13 +11,23 @@
     div>p {
         font-size: 4cqw;
     }
+    #phraseParagraph {
+        word-wrap: break-word;
+        max-width: 50cqw;
+    }
+
     button,
     div>button {
         font-size: 4cqw;
     }
+    
     progress,
     div>progress {
-        width: 30cqw;
+        width: 20cqw;
         height: 10cqh;
+    }
+    input,
+    div>input {
+        font-size:3cqw;
     }
 }

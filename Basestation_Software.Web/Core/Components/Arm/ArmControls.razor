@@ -18,25 +18,31 @@
     <GamepadSelector @ref=_gamepadSelector OnUpdate=Update />
 </div>
 <div class="component-body">
-    <div>
-        <label>Preset:</label>
-        <select @bind:get=@(_preset.ID) @bind:set=LoadPreset>
-            @foreach (ArmPreset preset in _presets)
-            {
-                <option value=@preset.ID>@preset.Name</option>
-            }
-        </select>
-        <input @bind=_preset.Name />
-        <button class="success" @onclick=NewPreset><i class="bi-plus" /></button>
-        <button class="success" @onclick=SavePreset><i class="bi-floppy" /></button>
-        <button class="danger" @onclick=DeletePreset><i class="bi-trash" /></button>
+    <div id="topTwoRowsDiv" style="display:grid; grid-template-rows: 20px 20px;">
+        <div style="display: grid; grid-template-columns: auto auto auto auto auto auto" >
+            <label>Preset:</label>
+            <div id="presetSelect">
+                <select style="height: 100%; width: 100%" @bind:get=@(_preset.ID) @bind:set=LoadPreset>
+                    @foreach (ArmPreset preset in _presets)
+                    {
+                        <option value=@preset.ID>@preset.Name</option>
+                    }
+                </select>
+            </div>
+            <input @bind=_preset.Name />
+            <button class="success" @onclick=NewPreset><i class="bi-plus" /></button>
+            <button class="success" @onclick=SavePreset><i class="bi-floppy" /></button>
+            <button class="danger" @onclick=DeletePreset><i class="bi-trash" /></button>
+        </div>
+        <div     style="display: grid; grid-template-columns: auto auto auto auto auto">
+            <button class="warning" @onclick=@(() => _outputEnabled = false)>STOP</button>
+            <button class="danger" @onclick=@(() => _RoveCommService.Boards.PMS.DisableBus(1 << 2))>ESTOP</button>
+            <button class="warning" @onclick=@(() => _RoveCommService.Boards.PMS.EnableBus(1 << 2))>UNESTOP</button>
+            <button @onclick=@(() => _RoveCommService.Boards.Arm.CalibrateEncoder(1 << 0))>Calibrate X</button>
+            <button @onclick=@(() => _RoveCommService.Boards.Arm.CalibrateEncoder(1 << 1))>Calibrate J6</button>
+        </div> 
     </div>
-    <button class="warning" @onclick=@(() => _outputEnabled = false)>STOP</button>
-    <button class="danger" @onclick=@(() => _RoveCommService.Boards.PMS.DisableBus(1 << 2))>ESTOP</button>
-    <button class="warning" @onclick=@(() => _RoveCommService.Boards.PMS.EnableBus(1 << 2))>UNESTOP</button>
-    <button @onclick=@(() => _RoveCommService.Boards.Arm.CalibrateEncoder(1 << 0))>Calibrate X</button>
-    <button @onclick=@(() => _RoveCommService.Boards.Arm.CalibrateEncoder(1 << 1))>Calibrate J6</button>
-    <div style="display: grid; align-items: center; grid-template-columns: min-content auto 40px">
+    <div id="sliderDiv" style="display: grid; align-items: center;">
         <p style="align-self: right">X</p><input type="range" min="0.0" max="1.0" step="0.01" @bind=_preset.XSpeed><input @bind=_preset.XSpeed>
         <p style="align-self: right">Y</p><input type="range" min="0.0" max="1.0" step="0.01" @bind=_preset.YSpeed><input @bind=_preset.YSpeed>
         <p style="align-self: right">Z</p><input type="range" min="0.0" max="1.0" step="0.01" @bind=_preset.ZSpeed><input @bind=_preset.ZSpeed>
@@ -49,9 +55,11 @@
         <p style="align-self: right">Linear Servo</p><input type="range" min="0.0" max="1.0" step="0.01" @bind=_preset.LinearServoSpeed><input @bind=_preset.LinearServoSpeed>
         <p style="align-self: right">Cache</p><input type="range" min="0.0" max="1.0" step="0.01" @bind=_preset.CacheSpeed><input @bind=_preset.CacheSpeed>
     </div>
-    <GamepadScheme @ref=_gamepadScheme AxisNames=_axisNames ControlScheme=_preset />
-    <div style="display: flex; justify-content: space-around;">
-        <div style="display: grid; grid-template-columns: repeat(9, min-content); place-items: stretch; text-align: center">
+    <div id="gamepadScheme">
+        <GamepadScheme @ref=_gamepadScheme AxisNames=_axisNames ControlScheme=_preset/>
+    </div>
+    <div id="bothTables" style="display: flex; justify-content: space-between;">
+        <div id="limitStatusTable" style="display: grid; place-items: center stretch; text-align: center; justify-content: center;">
             <p style="grid-column: 1 / 10">Limit Status and Override</p>
             <p></p>
             <p style="grid-column: 2 / 6; border-right: 1px solid black">Limit Switch</p>
@@ -64,20 +72,20 @@
             @for (int _i = 0; _i < _limitNames.Length; _i++)
             {
                 int i = _i;
-                <p style="width:30px">@_limitNames[i]</p>
-                <div style="width: 10px; height: 10px; background-color: #@(_limitSwitchDepressed[i * 2] ? "fb0" : "520")"></div>
+                <p style="width:100%">@_limitNames[i]</p>
+                <div style="width: 100%; height: 80%; background-color: #@(_limitSwitchDepressed[i * 2] ? "fb0" : "520")"></div>
                 <input type="checkbox" class="danger" @bind=@(_hardLimitOverrides[i * 2]) />
-                <div style="width: 10px; height: 10px; background-color: #@(_limitSwitchDepressed[i * 2 + 1] ? "fb0" : "520")"></div>
+                <div style="width: 100%; height: 80%; background-color: #@(_limitSwitchDepressed[i * 2 + 1] ? "fb0" : "520")"></div>
                 <input type="checkbox" class="danger" @bind=@(_hardLimitOverrides[i * 2 + 1]) />
-                <div style="width: 10px; height: 10px; background-color: #@(_softLimitTriggered[i * 2] ? "fb0" : "520")"></div>
+                <div style="width: 100%; height: 80%; background-color: #@(_softLimitTriggered[i * 2] ? "fb0" : "520")"></div>
                 <input type="checkbox" class="danger" @bind=@(_softLimitOverrides[i * 2]) />
-                <div style="width: 10px; height: 10px; background-color: #@(_softLimitTriggered[i * 2 + 1] ? "fb0" : "520")"></div>
+                <div style="width: 100%; height: 80%; background-color: #@(_softLimitTriggered[i * 2 + 1] ? "fb0" : "520")"></div>
                 <input type="checkbox" class="danger" @bind=@(_softLimitOverrides[i * 2 + 1]) />
             }
             <button class="success" style="grid-column: 2 / 6" @onclick=@(() => { ushort mask = 0; for (int i = 0; i < _hardLimitOverrides.Length; i++) { mask |= (ushort)((_hardLimitOverrides[i] ? 1 : 0) << i); } _RoveCommService.Boards.Arm.LimitSwitchOverride(mask); })><i class="bi-send" /></button>
             <button class="success" style="grid-column: 6 / 10" @onclick=@(() => { ushort mask = 0; for (int i = 0; i < _softLimitOverrides.Length; i++) { mask |= (ushort)((_softLimitOverrides[i] ? 1 : 0) << i); } _RoveCommService.Boards.Arm.SoftLimitOverride(mask); })><i class="bi-send" /></button>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(4, max-content)">
+        <div id="armDataTable" style="display: grid; grid-template-columns: repeat(4, max-content); justify-content: center;">
             <p></p>
             <p>|Pos</p>
             <p>|Targ</p>
