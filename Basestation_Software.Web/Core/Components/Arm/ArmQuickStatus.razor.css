@@ -1,9 +1,13 @@
 .arm-quick-status {
     display: grid;
-    grid-template-columns: max-content min-content min-content;
-    column-gap: 10px;
+    grid-template-columns: 1fr 1fr 1fr;
+    column-gap: 10px; 
+    container: quick-status-window / inline-size;
 }
 
-.arm-quick-status>p {
-    font-size: 2rem;
+@container quick-status-window {
+    p {
+        font-size: 5cqw;
+        align-items: center;
+    }
 }
