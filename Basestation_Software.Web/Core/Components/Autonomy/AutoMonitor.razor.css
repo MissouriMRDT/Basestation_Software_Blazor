@@ -1,0 +1,9 @@
+.component-body {
+    container: autoMonitorBody / inline-size;
+}
+
+@container autoMonitorBody {
+    p {
+        font-size: 8cqw;
+    }
+}
