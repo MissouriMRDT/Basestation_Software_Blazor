@@ -10,15 +10,14 @@
     <h3>Waypoints</h3>
     <button @onclick=New><i class="bi-plus" /></button>
 </div>
-<div class="component-body" style="display: grid; overflow-y: scroll; flex-grow: 0; grid-template-columns: min-content 60px 55px 55px 15px 15px 70px 15px min-content">
+<div class="component-body" style="display: grid; overflow-y: scroll; flex-grow: 0; grid-template-columns: 5% 20% 20% 20% 5% 5% 15% 5% 5%;  container: waypointBody / inline-size;">
     <p></p>
     <p>Name</p>
     <p>Latitude</p>
     <p>Longitude</p>
     <p></p>
     <p>r</p>
-    <p style="grid-column: 7 / 9">ID</p>
-    <p></p>
+    <p style="grid-column: 7 / 10">ID</p>
     @for (int _i = 0; _i < _waypoints.Count(); _i++)
     {
         int i = _i;
@@ -36,7 +35,7 @@
                 <option value=@((int)waypointType)>@waypointType</option>
             }
         </select>
-        <div style=@($"background-color: #{waypoint.Color:X6}")>
+        <div style=@($"background-color: #{waypoint.Color:X6};")>
             @if (waypoint.TagID >= (int)AUTONOMYWAYPOINTTYPES.Tag0)
             {
                 <ArucoTagDisplay ID="@waypoint.TagID" Style="padding: 0; width: 100%" />

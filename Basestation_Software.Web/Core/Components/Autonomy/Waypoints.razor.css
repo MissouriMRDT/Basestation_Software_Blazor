@@ -1,0 +1,14 @@
+
+
+@container waypointBody {
+    p {
+        font-size: 2.7cqw;
+    }
+    input {
+        font-size: 2.7cqw;
+    }
+    select {
+        font-size: 2.7cqw;
+    }
+    
+}
