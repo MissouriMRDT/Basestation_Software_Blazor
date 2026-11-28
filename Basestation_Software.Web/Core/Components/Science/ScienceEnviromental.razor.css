@@ -1,0 +1,47 @@
+
+.component-body {
+    container-type: size;
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem;
+    box-sizing: border-box;
+}
+
+.metric-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    flex: 1;
+}
+
+/* Switch to side-by-side columns when the widget width is greater than its height */
+@container (aspect-ratio > 1) {
+    .metric-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.metric-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    padding: 0.75rem;
+    text-align: center;
+}
+
+.metric-label {
+    font-size: max(0.75rem, 4cqi);
+    text-transform: uppercase;
+    letter-spacing: 0.25rem;
+    opacity: 0.75;
+    margin-bottom: 0.25rem;
+}
+
+.metric-value {
+    font-size: max(1.25rem, 8cqi);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums; /* Prevents jitter as numbers update */
+}

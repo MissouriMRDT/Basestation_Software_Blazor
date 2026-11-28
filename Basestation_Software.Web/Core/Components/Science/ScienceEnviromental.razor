@@ -1,12 +1,26 @@
 @inject RoveCommService _RoveCommService
+
 <div class="component-header">
     <h3>Science Enviromental</h3>
 </div>
-<div class="component-body" style="display: grid; grid-template-columns: auto auto; gap: 2px; height: unset">
-    <p>Temperature</p>
-    <p>@($"{_RoveCommService.Boards.Auger.Environmental_Temperature:000.00}")&deg</p>
-    <p>Humidity</p>
-    <p>@($"{_RoveCommService.Boards.Auger.Environmental_Humidity:000.00}")%</p>
+
+<div class="component-body">
+    
+    <div class="metric-grid">
+        <div class="metric-card">
+            <span class="metric-label">Temperature</span>
+            <span class="metric-value">
+                @($"{_RoveCommService.Boards.Auger.Environmental_Temperature:000.00}")&deg
+            </span>
+        </div>
+
+        <div class="metric-card">
+            <span class="metric-label">Humidity</span>
+            <span class="metric-value">
+                @($"{_RoveCommService.Boards.Auger.Environmental_Humidity:000.00}")%
+            </span>
+        </div>
+    </div>
 </div>
 
 @code {
