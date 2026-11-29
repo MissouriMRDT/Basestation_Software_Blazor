@@ -16,3 +16,19 @@
 textarea {
     flex-grow: 1;
 }
+
+.component-body {
+    container: cameraArgumentsBody / inline-size;
+}
+
+@container cameraArgumentsBody {
+    p {
+        font-size: 3cqw;
+    }
+    button {
+        font-size: 3cqw;
+    }
+    textarea {
+        font-size: 3cqw;
+    }
+}
