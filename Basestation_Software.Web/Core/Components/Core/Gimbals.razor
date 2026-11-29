@@ -7,15 +7,17 @@
     <input type="checkbox" class="output-enabled" @bind=_outputEnabled title="Disable Output" />
     <GamepadSelector @ref=_gamepadSelector OnUpdate=Update />
 </div>
-<div class="component-body">
-    <input @bind=_gimbalSpeed type="range" min="0" max="100" step="1" style="max-width:200px" />
-    <GamepadScheme @ref=_gamepadScheme AxisNames=_axisNames ControlScheme=_controlScheme />
-    <div style="display: flex">
-        @for (int i = 0; i < 12; i++)
-        {
-            <p>@($"{_axisNames[i]}: {_angles[i].Angle:000}")</p>
-        }
+<div class="component-body" style="display: grid; width: 100%; grid-template-columns: 33.33% 33.3% 33.33%; align-items: center; grid-template-rows: min-content min-content repeat(4, 1fr)">
+    <input @bind=_gimbalSpeed type="range" min="0" max="100" step="1" style="width:100%; grid-column-start:1; grid-column-end: 4; padding: 10px 0px"/>
+    <div style="grid-column-start:1; grid-column-end: 4;">
+        <GamepadScheme @ref=_gamepadScheme AxisNames=_axisNames ControlScheme=_controlScheme />
     </div>
+
+    @for (int i = 0; i < 12; i++)
+    {
+        <p>@($"{_axisNames[i]}: {_angles[i].Angle:000}")</p>
+    }
+    
 </div>
 
 @code {

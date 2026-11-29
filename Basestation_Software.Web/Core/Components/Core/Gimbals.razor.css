@@ -1,0 +1,10 @@
+
+.component-body {
+    container: driveStatusBody / inline-size;
+}
+
+@container driveStatusBody {
+    p {
+        font-size: 3cqw;
+    }
+}
