@@ -54,3 +54,13 @@
 .camera-disconnected {
     --btn-fill: #ff0000;
 }
+
+.component-body {
+    container: cameraControlsBody / inline-size;
+}
+
+@container cameraControlsBody {
+    button,select,p {
+        font-size: 3cqw;
+    }
+}
