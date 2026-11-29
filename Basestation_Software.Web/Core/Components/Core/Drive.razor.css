@@ -42,3 +42,19 @@
     place-self: center;
     max-height: 120px;
 }
+
+.component-body {
+    container: driveBody / size;
+}
+
+@container driveBody {
+    p {
+        font-size: 3cqw;
+    }
+    div>button {
+        font-size: 3cqw;
+    }
+    progress {
+        height: 3cqh;
+    }
+}
