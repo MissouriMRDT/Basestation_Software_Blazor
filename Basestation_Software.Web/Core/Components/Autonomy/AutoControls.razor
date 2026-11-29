@@ -8,7 +8,7 @@
 </div>
 <div class="component-body" style="display: flex; flex-direction: column; align-items: center">
     <p>@(_selectedWaypoint != null ? (_selectedWaypoint.Name == "" ? "[Unnamed]" : _selectedWaypoint.Name) : "[None]")</p>
-    <div style="width: 100px; height: 100px; padding: 20px; background-color: @(_selectedWaypoint == null ? "var(--secondary-bg)" : $"#{_selectedWaypoint.Color:X6}")">
+    <div class="waypointIndicator" style=" background-color: @(_selectedWaypoint == null ? "var(--secondary-bg)" : $"#{_selectedWaypoint.Color:X6}")">
         @if (_selectedWaypoint != null)
         {
             @if (_selectedWaypoint.TagID >= (int)AUTONOMYWAYPOINTTYPES.Tag0)
@@ -17,11 +17,11 @@
             }
             else if (Waypoints.WaypointImages.ContainsKey(_selectedWaypoint.TagID))
             {
-                <img style="height: 60px" src=@(Waypoints.WaypointImages[_selectedWaypoint.TagID]) />
+                <img src=@(Waypoints.WaypointImages[_selectedWaypoint.TagID]) />
             }
             else
             {
-                <img style="height: 60px" src="/images/unknown.png" />
+                <img src="/images/unknown.png" />
             }
         }
     </div>

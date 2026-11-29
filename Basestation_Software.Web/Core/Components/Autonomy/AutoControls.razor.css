@@ -1,0 +1,16 @@
+.component-body {
+    container: autoControlsBody / inline-size;
+}
+
+@container autoControlsBody {
+    p {
+        font-size: 8cqw;
+    }
+    button {
+        font-size:4cqw;
+    }
+    .waypointIndicator, .waypointIndicator>div, .waypointIndicator>img {
+        width:80cqw;
+        height:80cqw;
+    }
+}
