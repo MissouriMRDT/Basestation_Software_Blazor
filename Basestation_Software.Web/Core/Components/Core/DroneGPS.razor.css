@@ -1,10 +1,17 @@
 .gps {
     display: grid;
-    grid: repeat(11, 1fr) 210px / repeat(3, 1fr);
+    grid: repeat(7, max-height) 210px / repeat(3, 1fr);
     justify-items: center;
+    container: droneGPSBody / inline-size;
 }
 
 .gps p {
     width: 100%;
     text-align: center;
+}
+
+@container droneGPSBody {
+    p {
+        font-size: 4cqw;
+    }
 }
