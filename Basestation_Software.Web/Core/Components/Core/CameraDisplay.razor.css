@@ -6,6 +6,13 @@
     margin-inline: 0;
     margin-block: 0;
     --btn-color: white;
+    container: buttonsRow / inline-size;
+}
+
+@container buttonsRow {
+    button {
+        font-size: 3cqw;
+    }
 }
 
 .source-buttons-container button {
