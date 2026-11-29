@@ -1,0 +1,13 @@
+.component-body {
+    container: autoDrivePowerBody / inline-size;
+}
+
+@container autoDrivePowerBody{
+    p {
+        font-size: 3cqw;
+    }
+    
+    button {
+        font-size: 3cqw;
+    }
+}
