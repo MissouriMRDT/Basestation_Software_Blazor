@@ -56,6 +56,14 @@
     html.light #resubscribe>img {
         filter: invert(100%);
     }
+
+    #macrosEnabledText {
+        position: fixed;
+        top: 10px;
+        right: 12px;
+        margin: 0;
+        z-index: 1000;
+    }
 </style>
 @if (_luna)
 {
@@ -85,10 +93,12 @@
     <button class="success" @onclick=SavePage title="Save Page"><i class="bi-floppy" /></button>
     <button @onclick=@(() => _luna = !_luna)><i class="bi-moon" /></button>
     <button checked=@_light @onclick=ToggleLightMode><i class="bi-sun" /></button>
-    <select id="pageSelect" value="@PageID" @onchange=@(async (ChangeEventArgs __e) => { if (Guid.TryParse(__e?.Value as string, out Guid guid)) await Navigate(guid); })>
-        <option value="00000000-0000-0000-0000-000000000000">Default</option>
-        @SelectOptions
-    </select>
+    <button @onclick="Switch" title="Toggle macros" aria-label="Toggle macros">
+        <i class="@(MacrosEnabled ? "bi-toggle-on" : "bi-toggle-off")" aria-hidden="true" />
+    </button> <select id="pageSelect" value="@PageID" @onchange=@(async (ChangeEventArgs __e) => { if (Guid.TryParse(__e?.Value as string, out Guid guid)) await Navigate(guid); })>
+    <option value="00000000-0000-0000-0000-000000000000">Default</option>
+    @SelectOptions
+</select>
 </div>
 <MacrosModal @ref="_macrosModal" />
 <BlazoredToasts ShowProgressBar="false" Timeout="10">
@@ -115,12 +125,16 @@
     @CustomRender
 </div>
 
+<p id="macrosEnabledText">Macros are @(MacrosEnabled ? "" : "not ")enabled</p>
 @code {
     // State
     private RenderFragment? CustomRender { get; set; }
     private RenderFragment? SelectOptions { get; set; }
     [Parameter]
     public Guid PageID { get; set; } = Guid.Empty;
+    private bool MacrosEnabled = true;
+    [Parameter]
+    public EventCallback<bool> MacrosEnabledChanged { get; set; }
     private Page Page_ = new Page();
     private InputTextArea? CopyArea;
     private string CopyAreaValue = "";
@@ -273,6 +287,7 @@
 
     private async Task HandleKeyDown(KeyboardEventArgs e)
     {
+        if (!MacrosEnabled) return;
         await using DatabaseContext databaseContext =
             await _dbContextFactory.CreateDbContextAsync();
 
@@ -494,6 +509,12 @@
         }
         Page_ = page ?? Page_;
         await SavePage();
+    }
+
+    private async Task Switch()
+    {
+        MacrosEnabled = !MacrosEnabled;
+        await MacrosEnabledChanged.InvokeAsync(MacrosEnabled);
     }
 
     void IDisposable.Dispose()
