@@ -27,6 +27,7 @@
         justify-content: left;
         place-items: center;
         border-bottom: 1px solid var(--secondary);
+        z-index: 100;
     }
 
     #layout-grid {
@@ -34,9 +35,9 @@
         inset: 54px 0 0 0;
     }
 
-    #layout-grid>div {
-        position: absolute;
-    }
+        #layout-grid > div {
+            position: absolute;
+        }
 
     #copy-area {
         position: fixed;
@@ -47,11 +48,11 @@
         grid-template-columns: 1fr 1fr;
     }
 
-    #copy-area button {
-        font-size: 5vh;
-    }
+        #copy-area button {
+            font-size: 5vh;
+        }
 
-    html.light #resubscribe>img {
+    html.light #resubscribe > img {
         filter: invert(100%);
     }
 
@@ -60,12 +61,9 @@
     }
 
     .image-button {
-        
-        all: revert;                 /* Remove global button styles */
-
+        all: revert;
         height: 100%;
         aspect-ratio: 1 / 1;
-
         background: none;
         border: none;
         padding: 0;
@@ -73,9 +71,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-
         flex-shrink: 0;
-
     }
 
     .image-button-icon {
@@ -85,56 +81,232 @@
         flex-shrink: 0;
     }
 
-    .image-button:hover,.image-button:focus-visible {
+    .image-button:hover, .image-button:focus-visible {
         opacity: 0.8;
     }
 
+    /* ===== Component Gallery ===== */
     #component-gallery {
         height: 100%;
         position: fixed;
-        z-index: 1;
+        z-index: 50;
         top: 0;
         left: 0;
         background-color: color-mix(in srgb, var(--primary), var(--primary-inverted) 10%);
-        overflow-x: hidden;         /* Disable horizontal scrolling */
-        transition: 0.5s;           /* 0.5 second transition effect to slide in the side nav */
-
+        overflow-x: hidden;
         overflow-y: auto;
-
-        /* Firefox support for scroll-bar styling */
+        transition: width 0.35s ease, max-width 0.35s ease;
         scrollbar-width: thin;
         scrollbar-color: color-mix(in srgb, var(--primary-inverted), var(--primary) 20%) transparent;
+        box-shadow: 2px 0 12px rgba(0,0,0,0.35);
     }
 
-    #component-gallery::-webkit-scrollbar {
-        width: 8px;
+        #component-gallery::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #component-gallery::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #component-gallery::-webkit-scrollbar-thumb {
+            background-color: color-mix(in srgb, var(--primary-inverted), var(--primary) 20%);
+            border-radius: 4px;
+        }
+
+            #component-gallery::-webkit-scrollbar-thumb:hover {
+                background-color: color-mix(in srgb, var(--primary-inverted), var(--primary) 30%);
+            }
+
+    /* Desktop default width controlled by inline style; mobile overrides below */
+    @@media (max-width: 700px) {
+        #component-gallery {
+            width: 100% !important;
+            max-width: 100%;
+            top: 54px;
+            height: calc(100% - 54px);
+            z-index: 60;
+        }
+
+            #component-gallery.closed {
+                width: 0 !important;
+                max-width: 0;
+            }
     }
 
-    #component-gallery::-webkit-scrollbar-track {
-        background: transparent;
+    .gallery-group {
+        border-bottom: 1px solid color-mix(in srgb, var(--primary-inverted) 15%, transparent);
     }
 
-    #component-gallery::-webkit-scrollbar-thumb {
-        background-color: color-mix(in srgb, var(--primary-inverted), var(--primary) 20%);
-        border-radius: 4px;
+    .gallery-group-header {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--primary-inverted);
+        background-color: color-mix(in srgb, var(--primary), var(--primary-inverted) 18%);
+        cursor: pointer;
+        user-select: none;
+        letter-spacing: 0.3px;
     }
 
-    #component-gallery::-webkit-scrollbar-thumb:hover {
-        background-color: color-mix(in srgb, var(--primary-inverted), var(--primary) 30%);
+        .gallery-group-header:hover {
+            background-color: color-mix(in srgb, var(--primary), var(--primary-inverted) 28%);
+        }
+
+        .gallery-group-header .chevron {
+            transition: transform 0.2s ease;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .gallery-group-header.collapsed .chevron {
+            transform: rotate(-90deg);
+        }
+
+    .gallery-group-body {
+        overflow: hidden;
+        transition: max-height 0.28s ease;
+        max-height: 2000px; /* large enough for any group + expanded descriptions */
     }
+
+        .gallery-group-body.collapsed {
+            max-height: 0 !important;
+        }
 
     .component-tile {
-        padding: 8px 16px;
+        padding: 9px 16px 9px 20px;
         text-decoration: none;
         font-size: 12px;
         color: var(--primary-inverted);
-        background-color: color-mix(in srgb, var(--primary), white 20%);
-        border: 1px solid color-mix(in srgb, var(--primary-inverted) 10%, transparent);
+        background-color: color-mix(in srgb, var(--primary), white 12%);
+        border-bottom: 1px solid color-mix(in srgb, var(--primary-inverted) 8%, transparent);
         display: block;
-        border-radius: 4px;
-        cursor: pointer;
+        cursor: grab;
+        position: relative;
+        transition: background-color 0.15s ease;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
     }
 
+        .component-tile:hover,
+        .component-tile:active {
+            background-color: color-mix(in srgb, var(--primary), white 28%);
+        }
+
+        .component-tile.expanded-mobile {
+            background-color: color-mix(in srgb, var(--primary), white 22%);
+        }
+
+    .component-tile-name {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Mobile expanded description under the tile */
+    .component-tile-desc {
+        display: none;
+        margin-top: 8px;
+        padding: 8px 0 4px 0;
+        font-size: 11px;
+        line-height: 1.35;
+        color: color-mix(in srgb, var(--primary-inverted) 85%, transparent);
+        border-top: 1px solid color-mix(in srgb, var(--primary-inverted) 12%, transparent);
+    }
+
+    .component-tile.expanded-mobile .component-tile-desc {
+        display: block;
+    }
+
+    .component-tile-preview {
+        display: none;
+        margin-top: 8px;
+        max-width: 100%;
+        border-radius: 4px;
+        border: 1px solid color-mix(in srgb, var(--primary-inverted) 20%, transparent);
+    }
+
+    .component-tile.expanded-mobile .component-tile-preview {
+        display: block;
+    }
+
+    /* ===== Desktop hover popup ===== */
+    #component-popup {
+        position: fixed;
+        z-index: 70;
+        width: 280px;
+        max-width: min(280px, 40vw);
+        background: color-mix(in srgb, var(--primary), var(--primary-inverted) 8%);
+        border: 1px solid color-mix(in srgb, var(--primary-inverted) 25%, transparent);
+        border-radius: 8px;
+        box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+        padding: 12px 14px;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateX(-6px);
+        transition: opacity 0.18s ease, transform 0.18s ease;
+        color: var(--primary-inverted);
+    }
+
+        #component-popup.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        #component-popup h4 {
+            margin: 0 0 6px 0;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        #component-popup p {
+            margin: 0 0 10px 0;
+            font-size: 11px;
+            line-height: 1.4;
+            color: color-mix(in srgb, var(--primary-inverted) 90%, transparent);
+        }
+
+        #component-popup img {
+            width: 100%;
+            border-radius: 5px;
+            border: 1px solid color-mix(in srgb, var(--primary-inverted) 18%, transparent);
+            background: #111;
+            object-fit: contain;
+            max-height: 160px;
+        }
+
+        #component-popup .no-preview {
+            font-size: 10px;
+            opacity: 0.55;
+            font-style: italic;
+        }
+
+    /* Hide popup on small screens – we use inline expand instead */
+    @@media (max-width: 700px) {
+        #component-popup {
+            display: none !important;
+        }
+    }
+
+    /* Backdrop when gallery is open on mobile */
+    #gallery-backdrop {
+        display: none;
+        position: fixed;
+        inset: 54px 0 0 0;
+        background: rgba(0,0,0,0.45);
+        z-index: 55;
+    }
+
+    @@media (max-width: 700px) {
+        #gallery-backdrop.visible {
+            display: block;
+        }
+    }
 </style>
 @if (_luna)
 {
@@ -146,7 +318,7 @@
 }
 <p id="logs" style="z-index: 10000; color: #fff; position: absolute; top: 0px"></p>
 <div id="navbar">
-    <button type="button" @onclick="toggleComponentGallery" class="image-button">
+    <button type="button" @onclick="toggleComponentGallery" class="image-button" title="Component Gallery">
         <img src="images/swoosh.svg" style="height: 100%" class="image-button-icon">
     </button>
     <select @bind=ComponentName>
@@ -177,16 +349,50 @@
     </CloseButtonContent>
 </BlazoredToasts>
 
+<div id="gallery-backdrop" class="@(componentGalleryOpen ? "visible" : "")" @onclick="closeComponentGallery"></div>
+
 <div id="layout-grid" @ondragover="handleDragOver" @ondragover:preventDefault @ondrop="handleDrop"
-    @onclick="closeComponentGallery">
-    
+     @onclick="OnLayoutClick">
+
     @* Side navigation panel for components *@
-    <div id="component-gallery" style="width: @componentGalleryWidth;">
-        @foreach (string name in ComponentNames)
+    <div id="component-gallery" class="@(componentGalleryOpen ? "" : "closed")" style="width: @componentGalleryWidth;"
+         @onclick:stopPropagation="true">
+        @foreach (var group in ComponentGroups)
         {
-            <div class="component-tile" draggable="true" @ondragstart="() => handleDragStart(name)"
-                @ondragend="openComponentGallery">
-                @name
+            var isExpanded = ExpandedGroups.Contains(group.Key);
+            <div class="gallery-group">
+                <div class="gallery-group-header @(isExpanded ? "" : "collapsed")"
+                     @onclick="() => ToggleGroup(group.Key)">
+                    <i class="bi bi-chevron-down chevron"></i>
+                    <span>@group.Key</span>
+                    <span style="margin-left:auto; font-size:10px; opacity:0.55;">@group.Value.Count</span>
+                </div>
+                <div class="gallery-group-body @(isExpanded ? "" : "collapsed")">
+                    @foreach (string name in group.Value)
+                    {
+                        var meta = GetComponentMeta(name);
+                        var shortName = name.Contains('.') ? name[(name.IndexOf('.') + 1)..] : name;
+                        var isMobileExpanded = MobileExpandedTile == name;
+                        <div class="component-tile @(isMobileExpanded ? "expanded-mobile" : "")"
+                             draggable="true"
+                             @ondragstart="() => handleDragStart(name)"
+                             @ondragend="OnDragEnd"
+                             @onclick="() => OnTileClick(name)"
+                             @onmouseenter="() => OnTileMouseEnter(name)"
+                             @onmouseleave="OnTileMouseLeave"
+                             @ontouchstart="() => OnTileTouchStart(name)"
+                             @ontouchend="OnTileTouchEnd"
+                             @ontouchcancel="OnTileTouchEnd"
+                             @oncontextmenu:preventDefault>
+                            <span class="component-tile-name">@shortName</span>
+                            <div class="component-tile-desc">@meta.Description</div>
+                            @if (!string.IsNullOrEmpty(meta.PreviewImage))
+                            {
+                                <img class="component-tile-preview" src="@meta.PreviewImage" alt="@shortName preview" />
+                            }
+                        </div>
+                    }
+                </div>
             </div>
         }
     </div>
@@ -194,6 +400,25 @@
     @CustomRender
 
 </div>
+
+@* Desktop hover popup *@
+<div id="component-popup" class="@(PopupVisible ? "visible" : "")"
+     style="left: @(PopupLeft)px; top: @(PopupTop)px;">
+    @if (PopupMeta != null)
+    {
+        @* <h4>@PopupMeta.Value.Title</h4>
+        <p>@PopupMeta.Value.Description</p>
+        @if (!string.IsNullOrEmpty(PopupMeta.Value.PreviewImage))
+        {
+            <img src="@PopupMeta.Value.PreviewImage" alt="preview" />
+        }
+        else
+        {
+            <div class="no-preview">No preview image</div>
+        } *@
+    }
+</div>
+
 @if (CopyAreaVisible)
 {
     <div id="copy-area">
@@ -227,7 +452,65 @@
     private bool _luna = false;
     private bool _light = false;
 
+    // Gallery state
+    private bool componentGalleryOpen = false;
     private string componentGalleryWidth { get; set; } = "0";
+    private Dictionary<string, List<string>> ComponentGroups = new();
+    private HashSet<string> ExpandedGroups = new(StringComparer.OrdinalIgnoreCase);
+    private string? MobileExpandedTile = null;
+
+    // Hover popup
+    private bool PopupVisible = false;
+    private double PopupLeft = 0;
+    private double PopupTop = 0;
+    private ComponentMeta? PopupMeta = null;
+    private CancellationTokenSource? _hoverCts;
+    private CancellationTokenSource? _longPressCts;
+    private bool _suppressClick = false; // after long-press we suppress the subsequent click
+    private bool _isDragging = false;
+
+    // Simple metadata store – extend this dictionary (or load from attributes / JSON) as needed.
+    // Key = full component type name as stored in ComponentNames.
+    private static readonly Dictionary<string, ComponentMeta> ComponentMetadata = new(StringComparer.OrdinalIgnoreCase)
+    {
+        // Arm
+        ["Arm.ArmQuickStatus"] = new("Arm Quick Status", "Compact live status of the robotic arm joints, currents, and fault flags.", "/images/components/arm-quickstatus.png"),
+        ["Arm.ArmController"] = new("Arm Controller", "Full joint-level control panel with position, velocity, and torque targets.", "/images/components/arm-controller.png"),
+        ["Arm.ArmControls"] = new("Arm Controls", "High-level arm command buttons and mode selectors.", "/images/components/arm-controls.png"),
+        ["Arm.AdvAutoTyping"] = new("Advanced Auto Typing", "Automated typing sequences for the arm end-effector.", null),
+
+        // Autonomy
+        ["Autonomy.AutoControls"] = new("Auto Controls", "Start / pause / abort autonomy and select mission profiles.", "/images/components/auto-controls.png"),
+        ["Autonomy.AutoDrivePower"] = new("Auto Drive Power", "Drive power limits and throttle scaling used by the autonomy stack.", null),
+        ["Autonomy.AutoMonitor"] = new("Auto Monitor", "Live telemetry and health of the autonomy process.", "/images/components/auto-monitor.png"),
+        ["Autonomy.AutoStateDiagram"] = new("Auto State Diagram", "Visual finite-state-machine of the current autonomy state.", null),
+        ["Autonomy.AutoVisualizer"] = new("Auto Visualizer", "Map overlay of planned path, obstacles, and robot pose.", "/images/components/auto-visualizer.png"),
+        ["Autonomy.OperatorState"] = new("Operator State", "Current operator authority and hand-off status.", null),
+        ["Autonomy.Waypoints"] = new("Waypoints", "Create, edit, and reorder mission waypoints.", "/images/components/waypoints.png"),
+
+        // Core
+        ["Core.CameraArguments"] = new("Camera Arguments", "Low-level camera capture parameters (exposure, gain, resolution).", null),
+        ["Core.CameraControls"] = new("Camera Controls", "Pan / tilt / zoom and camera selection.", "/images/components/camera-controls.png"),
+        ["Core.CameraDisplay"] = new("Camera Display", "Live video feed with optional overlays.", "/images/components/camera-display.png"),
+        ["Core.Drive"] = new("Drive", "Manual drive joystick and speed controls.", "/images/components/drive.png"),
+        ["Core.DriveStatus"] = new("Drive Status", "Wheel velocities, currents, and temperature readouts.", null),
+        ["Core.DroneGPS"] = new("Drone GPS", "GPS position and heading of the companion drone.", null),
+        ["Core.Gimbals"] = new("Gimbals", "Gimbal angle control and stabilization status.", null),
+        ["Core.GPS"] = new("GPS", "Primary rover GPS position, fix quality, and satellites.", "/images/components/gps.png"),
+        ["Core.Lighting"] = new("Lighting", "Headlights, indicators, and auxiliary lighting control.", null),
+        ["Core.ManualPacketSender"] = new("Manual Packet Sender", "Send arbitrary RoveComm packets for debugging.", null),
+        ["Core.Map"] = new("Map", "Interactive map with rover, waypoints, and layers.", "/images/components/map.png"),
+    };
+
+    private record ComponentMeta(string Title, string Description, string? PreviewImage);
+
+    private ComponentMeta GetComponentMeta(string fullName)
+    {
+        if (ComponentMetadata.TryGetValue(fullName, out var meta))
+            return meta;
+        var shortName = fullName.Contains('.') ? fullName[(fullName.IndexOf('.') + 1)..] : fullName;
+        return new ComponentMeta(shortName, "No description available yet.", null);
+    }
 
     public MainLayout()
     {
@@ -244,6 +527,22 @@
             ComponentNames.Add(type.FullName![(prefix.Length + 1)..]);
         }
         ComponentNames.Sort();
+
+        // Build groups from the dotted prefix
+        foreach (var name in ComponentNames)
+        {
+            var group = name.Contains('.') ? name[..name.IndexOf('.')] : "Other";
+            if (!ComponentGroups.TryGetValue(group, out var list))
+            {
+                list = new List<string>();
+                ComponentGroups[group] = list;
+            }
+            list.Add(name);
+        }
+
+        // Expand the first few groups by default
+        foreach (var g in ComponentGroups.Keys.Take(3))
+            ExpandedGroups.Add(g);
     }
 
     protected override async Task OnInitializedAsync()
@@ -280,26 +579,61 @@
 
     private void toggleComponentGallery()
     {
-        if (componentGalleryWidth == "0")
-            openComponentGallery();
-        else
+        if (componentGalleryOpen)
             closeComponentGallery();
+        else
+            openComponentGallery();
     }
 
     private void openComponentGallery()
     {
-        componentGalleryWidth = "250px";
+        componentGalleryOpen = true;
+        // On narrow viewports the CSS media query forces 100% width; we still set a sensible desktop value.
+        componentGalleryWidth = "280px";
+        MobileExpandedTile = null;
+        HidePopup();
     }
 
     private void closeComponentGallery()
     {
+        componentGalleryOpen = false;
         componentGalleryWidth = "0";
+        MobileExpandedTile = null;
+        HidePopup();
+    }
+
+    private void OnLayoutClick()
+    {
+        // Only auto-close the gallery when clicking the empty layout area (not the gallery itself – propagation is stopped).
+        closeComponentGallery();
+    }
+
+    // Called from JS on resize / orientation change if desired; for now we rely on CSS + a simple heuristic.
+    [JSInvokable]
+    public void SetMobileMode(bool isMobile)
+    {
+        // Optional future hook
+    }
+
+    private void ToggleGroup(string group)
+    {
+        if (ExpandedGroups.Contains(group))
+            ExpandedGroups.Remove(group);
+        else
+            ExpandedGroups.Add(group);
     }
 
     private void handleDragStart(String componentName)
     {
-        closeComponentGallery();
+        _isDragging = true;
+        HidePopup();
         ComponentName = componentName;
+        // Keep gallery open on desktop so user can keep dragging; on mobile the gallery is full-width so we leave it.
+    }
+
+    private void OnDragEnd()
+    {
+        _isDragging = false;
     }
 
     private void handleDragOver(DragEventArgs e)
@@ -327,6 +661,111 @@
         }
         );
         await SavePage();
+        // On mobile close the gallery after placing so the user sees the new component
+        if (await IsMobileAsync())
+            closeComponentGallery();
+    }
+
+    // Click (or tap) places the component at a sensible default location.
+    // On small screens we place it full-screen; on desktop we use the classic 5%/5% 20x10 box.
+    private async Task OnTileClick(string name)
+    {
+        if (_suppressClick || _isDragging)
+        {
+            _suppressClick = false;
+            return;
+        }
+
+        ComponentName = name;
+        bool mobile = await IsMobileAsync();
+
+        Page_.Components.Add(new Component
+        {
+            X = mobile ? 0u : 5u,
+            Y = mobile ? 0u : 5u,
+            Width = mobile ? 100u : 20u,
+            Height = mobile ? 100u : 10u,
+            Type = name,
+        });
+        await SavePage();
+
+        if (mobile)
+            closeComponentGallery();
+    }
+
+    private async Task<bool> IsMobileAsync()
+    {
+        try
+        {
+            // Prefer a real media query so orientation / window resize is accurate
+            return await _IJSRuntime.InvokeAsync<bool>("eval", "window.matchMedia('(max-width: 700px)').matches");
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    // ===== Desktop hover popup (delayed) =====
+    private async void OnTileMouseEnter(string name)
+    {
+        if (await IsMobileAsync()) return;
+
+        _hoverCts?.Cancel();
+        _hoverCts = new CancellationTokenSource();
+        var token = _hoverCts.Token;
+
+        try
+        {
+            await Task.Delay(450, token); // "long enough"
+            if (token.IsCancellationRequested) return;
+
+            var meta = GetComponentMeta(name);
+            PopupMeta = meta;
+            // Position just to the right of the open gallery
+            PopupLeft = 290;
+            PopupTop = 80;
+            PopupVisible = true;
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (TaskCanceledException) { }
+    }
+
+    private void OnTileMouseLeave()
+    {
+        _hoverCts?.Cancel();
+        HidePopup();
+    }
+
+    private void HidePopup()
+    {
+        PopupVisible = false;
+        PopupMeta = null;
+    }
+
+    // ===== Mobile long-press → expand description under the tile =====
+    private async void OnTileTouchStart(string name)
+    {
+        _longPressCts?.Cancel();
+        _longPressCts = new CancellationTokenSource();
+        var token = _longPressCts.Token;
+
+        try
+        {
+            await Task.Delay(480, token);
+            if (token.IsCancellationRequested) return;
+
+            // Long-press detected
+            _suppressClick = true;
+            MobileExpandedTile = (MobileExpandedTile == name) ? null : name;
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (TaskCanceledException) { }
+    }
+
+    private void OnTileTouchEnd()
+    {
+        _longPressCts?.Cancel();
     }
 
     [JSInvokable]
@@ -562,5 +1001,9 @@
         _databaseService.UnsubscribeFromEntityDeleted(typeof(Page), PageID, PageChanged);
         _databaseService.UnsubscribeFromTableChanges(typeof(Page), TableChanged);
         ObjectReference?.Dispose();
+        _hoverCts?.Cancel();
+        _hoverCts?.Dispose();
+        _longPressCts?.Cancel();
+        _longPressCts?.Dispose();
     }
 }

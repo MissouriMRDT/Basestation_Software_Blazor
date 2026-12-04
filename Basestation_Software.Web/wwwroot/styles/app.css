@@ -65,13 +65,13 @@ html {
     --accent: #990000;
 }
 
-html.light {
-    --primary: #fff;
-    --secondary: #000;
-    --primary-inverted: #000;
-    --secondary-inverted: #fff;
-    --secondary-bg: #e9ecef;
-}
+    html.light {
+        --primary: #fff;
+        --secondary: #000;
+        --primary-inverted: #000;
+        --secondary-inverted: #fff;
+        --secondary-bg: #e9ecef;
+    }
 
 html,
 body,
@@ -101,12 +101,12 @@ select {
     z-index: 1000;
 }
 
-#blazor-error-ui .dismiss {
-    cursor: pointer;
-    position: absolute;
-    right: 0.75rem;
-    top: 0.5rem;
-}
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
+    }
 
 .secondary-bg {
     background-color: var(--secondary-bg);
@@ -204,86 +204,86 @@ input {
     font-size: 8px;
 }
 
-input:focus {
-    outline: none;
-    background-color: #2af371;
-    color: #000;
-}
+    input:focus {
+        outline: none;
+        background-color: #2af371;
+        color: #000;
+    }
 
-input[type=checkbox] {
-    box-shadow: none;
-}
+    input[type=checkbox] {
+        box-shadow: none;
+    }
 
-input[type=range] {
-    box-shadow: none;
-    margin: 0;
-    --range-bg: #2af371;
-    --range-color: #0d6efd;
-    width: 100%;
-    /* Specific width is required for Firefox. */
-    background: transparent;
-    height: 10px;
-}
+    input[type=range] {
+        box-shadow: none;
+        margin: 0;
+        --range-bg: #2af371;
+        --range-color: #0d6efd;
+        width: 100%;
+        /* Specific width is required for Firefox. */
+        background: transparent;
+        height: 10px;
+    }
 
-input[type=range]::-moz-range-thumb {
-    border: none;
-    height: 10px;
-    width: 10px;
-    border-radius: 3px;
-    background: var(--range-color);
-    cursor: pointer;
-    box-shadow: 0 4px color-mix(in oklab, var(--range-color) 70%, #000);
-    transform: translateY(-4px);
-}
+        input[type=range]::-moz-range-thumb {
+            border: none;
+            height: 10px;
+            width: 10px;
+            border-radius: 3px;
+            background: var(--range-color);
+            cursor: pointer;
+            box-shadow: 0 4px color-mix(in oklab, var(--range-color) 70%, #000);
+            transform: translateY(-4px);
+        }
 
-input[type=range]::-moz-range-thumb:hover {
-    background-color: color-mix(in oklab, var(--range-color) 90%, #000);
-}
+            input[type=range]::-moz-range-thumb:hover {
+                background-color: color-mix(in oklab, var(--range-color) 90%, #000);
+            }
 
-input[type=range]::-moz-range-thumb:hover:active {
-    background-color: color-mix(in oklab, var(--range-color) 90%, #000);
-    box-shadow: 0 2px color-mix(in oklab, var(--range-color) 70%, #000);
-    transform: translateY(-2px);
-}
+                input[type=range]::-moz-range-thumb:hover:active {
+                    background-color: color-mix(in oklab, var(--range-color) 90%, #000);
+                    box-shadow: 0 2px color-mix(in oklab, var(--range-color) 70%, #000);
+                    transform: translateY(-2px);
+                }
 
-input[type=range]::-moz-range-track {
-    width: 100%;
-    height: 10px;
-    cursor: pointer;
-    box-shadow: none;
-    background: none;
-    border-radius: 3px;
-    border: none;
-    padding: 0;
-}
+        input[type=range]::-moz-range-track {
+            width: 100%;
+            height: 10px;
+            cursor: pointer;
+            box-shadow: none;
+            background: none;
+            border-radius: 3px;
+            border: none;
+            padding: 0;
+        }
 
-input[type=range]::-moz-range-progress {
-    background-color: var(--range-bg);
-    height: 10px;
-    border-radius: 3px;
-}
+        input[type=range]::-moz-range-progress {
+            background-color: var(--range-bg);
+            height: 10px;
+            border-radius: 3px;
+        }
 
-input[type=checkbox] {
-    background-color: var(--checkbox-color);
-    border: none;
-    border-radius: 3px;
-    appearance: none;
-    width: 9px;
-    height: 8px;
-    cursor: pointer;
-    position: relative;
-    top: 3px;
-    transform: translateY(-4px);
-    box-shadow: 0 4px color-mix(in oklab, var(--checkbox-color) 70%, #000);
-    --checkbox-color: #0d6efd;
-}
+    input[type=checkbox] {
+        background-color: var(--checkbox-color);
+        border: none;
+        border-radius: 3px;
+        appearance: none;
+        width: 9px;
+        height: 8px;
+        cursor: pointer;
+        position: relative;
+        top: 3px;
+        transform: translateY(-4px);
+        box-shadow: 0 4px color-mix(in oklab, var(--checkbox-color) 70%, #000);
+        --checkbox-color: #0d6efd;
+    }
 
-input[type=checkbox]:hover {
-    background-color: color-mix(in oklab, var(--checkbox-color) 90%, #000);
-    box-shadow: 0 4px color-mix(in oklab, var(--checkbox-color) 70%, #000);
-}
+        input[type=checkbox]:hover {
+            background-color: color-mix(in oklab, var(--checkbox-color) 90%, #000);
+            box-shadow: 0 4px color-mix(in oklab, var(--checkbox-color) 70%, #000);
+        }
 
-div[style*="display: grid"]>input[type=checkbox] {
+div[style*="display: grid"] > input[type=checkbox] {
     position: static;
 }
 
@@ -298,9 +298,9 @@ input[type=checkbox].output-enabled {
     --checkbox-color: #dc3545;
 }
 
-input[type=checkbox].output-enabled:checked {
-    --checkbox-color: #2af371;
-}
+    input[type=checkbox].output-enabled:checked {
+        --checkbox-color: #2af371;
+    }
 
 input[type=checkbox].danger:checked {
     --checkbox-color: #dc3545;
@@ -326,16 +326,16 @@ input[type=checkbox].danger:checked {
     --secondary: var(--secondary-inverted);
 }
 
-.component-header>h3 {
-    display: inline;
-    margin: 0;
-    /* margin: 0 auto 0 0; */
-    /* order: 100; */
-}
+    .component-header > h3 {
+        display: inline;
+        margin: 0;
+        /* margin: 0 auto 0 0; */
+        /* order: 100; */
+    }
 
-.component-header>button {
-    padding: 0px 2px;
-}
+    .component-header > button {
+        padding: 0px 2px;
+    }
 
 .component-body {
     flex-grow: 1;
@@ -410,13 +410,13 @@ input[type=checkbox].danger:checked {
 }
 
 /* Change Blazored Toast close button style to match other buttons */
-.blazored-toast:not(#\9) {
+.blazored-toast:not(#\9 ) {
     background-color: var(--primary);
     --primary: var(--primary-inverted);
     --secondary: var(--secondary-inverted);
 }
 
-.blazored-toast-close:not(#\9) {
+.blazored-toast-close:not(#\9 ) {
     display: inline-block;
     padding: 4px 8px;
     background-color: var(--primary);
@@ -426,12 +426,12 @@ input[type=checkbox].danger:checked {
     font-size: unset;
 }
 
-.blazored-toast-close:not(#\9):hover {
-    background-color: color-mix(in oklab, var(--btn-fill) 70%, var(--primary));
-}
+    .blazored-toast-close:not(#\9 ):hover {
+        background-color: color-mix(in oklab, var(--btn-fill) 70%, var(--primary));
+    }
 
-.blazored-toast-close:not(#\9):active {
-    color: var(--btn-color);
-    background-color: var(--btn-fill);
-    border: 2px solid color-mix(in oklab, var(--btn-fill) 70%, var(--secondary));
-}
+    .blazored-toast-close:not(#\9 ):active {
+        color: var(--btn-color);
+        background-color: var(--btn-fill);
+        border: 2px solid color-mix(in oklab, var(--btn-fill) 70%, var(--secondary));
+    }
