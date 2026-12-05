@@ -16,6 +16,7 @@
 <PageTitle>MRDT Basestation</PageTitle>
 
 <style>
+
     #navbar {
         position: fixed;
         top: 0;
@@ -35,9 +36,9 @@
         inset: 54px 0 0 0;
     }
 
-        #layout-grid > div {
-            position: absolute;
-        }
+    #layout-grid > div {
+        position: absolute;
+    }
 
     #copy-area {
         position: fixed;
@@ -48,9 +49,9 @@
         grid-template-columns: 1fr 1fr;
     }
 
-        #copy-area button {
-            font-size: 5vh;
-        }
+    #copy-area button {
+        font-size: 5vh;
+    }
 
     html.light #resubscribe > img {
         filter: invert(100%);
@@ -59,6 +60,10 @@
     button {
         all: unset;
     }
+
+    /* ===================================================================== */
+    /* Component Gallery */
+    /* ===================================================================== */
 
     .image-button {
         all: revert;
@@ -85,7 +90,6 @@
         opacity: 0.8;
     }
 
-    /* ===== Component Gallery ===== */
     #component-gallery {
         height: 100%;
         position: fixed;
@@ -95,43 +99,48 @@
         background-color: color-mix(in srgb, var(--primary), var(--primary-inverted) 10%);
         overflow-x: hidden;
         overflow-y: auto;
-        transition: width 0.35s ease, max-width 0.35s ease;
+        transition: width 0.35s ease, max-width 0.35s ease, height 0.35s ease, max-height 0.35s ease;
         scrollbar-width: thin;
         scrollbar-color: color-mix(in srgb, var(--primary-inverted), var(--primary) 20%) transparent;
-        box-shadow: 2px 0 12px rgba(0,0,0,0.35);
+        box-shadow: 6px 6px 12px rgba(0,0,0,0.35);
     }
 
-        #component-gallery::-webkit-scrollbar {
-            width: 8px;
-        }
+    #component-gallery::-webkit-scrollbar {
+        width: 8px;
+    }
 
-        #component-gallery::-webkit-scrollbar-track {
-            background: transparent;
-        }
+    #component-gallery::-webkit-scrollbar-track {
+        background: transparent;
+    }
 
-        #component-gallery::-webkit-scrollbar-thumb {
-            background-color: color-mix(in srgb, var(--primary-inverted), var(--primary) 20%);
-            border-radius: 4px;
-        }
+    #component-gallery::-webkit-scrollbar-thumb {
+        background-color: color-mix(in srgb, var(--primary-inverted), var(--primary) 20%);
+        border-radius: 4px;
+    }
 
-            #component-gallery::-webkit-scrollbar-thumb:hover {
-                background-color: color-mix(in srgb, var(--primary-inverted), var(--primary) 30%);
-            }
+    #component-gallery::-webkit-scrollbar-thumb:hover {
+        background-color: color-mix(in srgb, var(--primary-inverted), var(--primary) 30%);
+    }
 
     /* Desktop default width controlled by inline style; mobile overrides below */
     @@media (max-width: 700px) {
         #component-gallery {
             width: 100% !important;
             max-width: 100%;
-            top: 54px;
-            height: calc(100% - 54px);
+            height: auto;
+            max-height: 100vh;
             z-index: 60;
+            position: fixed;
+            left: 0;
+            overflow-y: auto;
+            transition: max-height 0.35s ease;
         }
 
-            #component-gallery.closed {
-                width: 0 !important;
-                max-width: 0;
-            }
+        #component-gallery.closed {
+            max-height: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
     }
 
     .gallery-group {
@@ -152,19 +161,19 @@
         letter-spacing: 0.3px;
     }
 
-        .gallery-group-header:hover {
-            background-color: color-mix(in srgb, var(--primary), var(--primary-inverted) 28%);
-        }
+    .gallery-group-header:hover {
+        background-color: color-mix(in srgb, var(--primary), var(--primary-inverted) 28%);
+    }
 
-        .gallery-group-header .chevron {
-            transition: transform 0.2s ease;
-            font-size: 12px;
-            opacity: 0.8;
-        }
+    .gallery-group-header .chevron {
+        transition: transform 0.2s ease;
+        font-size: 12px;
+        opacity: 0.8;
+    }
 
-        .gallery-group-header.collapsed .chevron {
-            transform: rotate(-90deg);
-        }
+    .gallery-group-header.collapsed .chevron {
+        transform: rotate(-90deg);
+    }
 
     .gallery-group-body {
         overflow: hidden;
@@ -172,9 +181,9 @@
         max-height: 2000px; /* large enough for any group + expanded descriptions */
     }
 
-        .gallery-group-body.collapsed {
-            max-height: 0 !important;
-        }
+    .gallery-group-body.collapsed {
+        max-height: 0 !important;
+    }
 
     .component-tile {
         padding: 9px 16px 9px 20px;
@@ -192,14 +201,14 @@
         touch-action: manipulation;
     }
 
-        .component-tile:hover,
-        .component-tile:active {
-            background-color: color-mix(in srgb, var(--primary), white 28%);
-        }
+    .component-tile:hover,
+    .component-tile:active {
+        background-color: color-mix(in srgb, var(--primary), white 28%);
+    }
 
-        .component-tile.expanded-mobile {
-            background-color: color-mix(in srgb, var(--primary), white 22%);
-        }
+    .component-tile.expanded-mobile {
+        background-color: color-mix(in srgb, var(--primary), white 22%);
+    }
 
     .component-tile-name {
         display: block;
@@ -253,38 +262,38 @@
         color: var(--primary-inverted);
     }
 
-        #component-popup.visible {
-            opacity: 1;
-            transform: translateX(0);
-        }
+    #component-popup.visible {
+        opacity: 1;
+        transform: translateX(0);
+    }
 
-        #component-popup h4 {
-            margin: 0 0 6px 0;
-            font-size: 13px;
-            font-weight: 700;
-        }
+    #component-popup h4 {
+        margin: 0 0 6px 0;
+        font-size: 13px;
+        font-weight: 700;
+    }
 
-        #component-popup p {
-            margin: 0 0 10px 0;
-            font-size: 11px;
-            line-height: 1.4;
-            color: color-mix(in srgb, var(--primary-inverted) 90%, transparent);
-        }
+    #component-popup p {
+        margin: 0 0 10px 0;
+        font-size: 11px;
+        line-height: 1.4;
+        color: color-mix(in srgb, var(--primary-inverted) 90%, transparent);
+    }
 
-        #component-popup img {
-            width: 100%;
-            border-radius: 5px;
-            border: 1px solid color-mix(in srgb, var(--primary-inverted) 18%, transparent);
-            background: #111;
-            object-fit: contain;
-            max-height: 160px;
-        }
+    #component-popup img {
+        width: 100%;
+        border-radius: 5px;
+        border: 1px solid color-mix(in srgb, var(--primary-inverted) 18%, transparent);
+        background: #111;
+        object-fit: contain;
+        max-height: 160px;
+    }
 
-        #component-popup .no-preview {
-            font-size: 10px;
-            opacity: 0.55;
-            font-style: italic;
-        }
+    #component-popup .no-preview {
+        font-size: 10px;
+        opacity: 0.55;
+        font-style: italic;
+    }
 
     /* Hide popup on small screens – we use inline expand instead */
     @@media (max-width: 700px) {
@@ -307,6 +316,7 @@
             display: block;
         }
     }
+
 </style>
 @if (_luna)
 {
@@ -349,8 +359,6 @@
     </CloseButtonContent>
 </BlazoredToasts>
 
-<div id="gallery-backdrop" class="@(componentGalleryOpen ? "visible" : "")" @onclick="closeComponentGallery"></div>
-
 <div id="layout-grid" @ondragover="handleDragOver" @ondragover:preventDefault @ondrop="handleDrop"
      @onclick="OnLayoutClick">
 
@@ -370,7 +378,7 @@
                 <div class="gallery-group-body @(isExpanded ? "" : "collapsed")">
                     @foreach (string name in group.Value)
                     {
-                        var meta = GetComponentMeta(name);
+                        // var meta = GetComponentMeta(name);
                         var shortName = name.Contains('.') ? name[(name.IndexOf('.') + 1)..] : name;
                         var isMobileExpanded = MobileExpandedTile == name;
                         <div class="component-tile @(isMobileExpanded ? "expanded-mobile" : "")"
@@ -385,12 +393,12 @@
                              @ontouchcancel="OnTileTouchEnd"
                              @oncontextmenu:preventDefault>
                             <span class="component-tile-name">@shortName</span>
-                            <div class="component-tile-desc">@meta.Description</div>
+@*                             <div class="component-tile-desc">@meta.Description</div>
                             @if (!string.IsNullOrEmpty(meta.PreviewImage))
                             {
                                 <img class="component-tile-preview" src="@meta.PreviewImage" alt="@shortName preview" />
                             }
-                        </div>
+ *@                     </div>
                     }
                 </div>
             </div>
