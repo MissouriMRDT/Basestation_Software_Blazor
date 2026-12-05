@@ -283,7 +283,6 @@
                         <div class="component-tile @(isMobileExpanded ? "expanded-mobile" : "")"
                              draggable="true"
                              @ondragstart="() => handleDragStart(name)"
-                             @ondragend="OnDragEnd"
                              @onclick="() => OnTileClick(name)"
                              @oncontextmenu:preventDefault>
                              <span class="component-tile-name">@shortName</span>
@@ -339,10 +338,10 @@
     private string? MobileExpandedTile = null;
 
     // Hover popup
-    private CancellationTokenSource? _longPressCts;
-    private bool _suppressClick = false; // after long-press we suppress the subsequent click
-    private bool _isDragging = false;
-
+    // private CancellationTokenSource? _longPressCts;
+    // private bool _suppressClick = false; // after long-press we suppress the subsequent click
+    // private bool _isDragging = false;
+    
     public MainLayout()
     {
         PageSaveTimer = new(async _ => await SavePage());
@@ -370,10 +369,6 @@
             }
             list.Add(name);
         }
-
-        // Expand the first few groups by default
-        foreach (var g in ComponentGroups.Keys.Take(3))
-            ExpandedGroups.Add(g);
     }
 
     protected override async Task OnInitializedAsync()
@@ -454,13 +449,7 @@
 
     private void handleDragStart(String componentName)
     {
-        _isDragging = true;
         ComponentName = componentName;
-    }
-
-    private void OnDragEnd()
-    {
-        _isDragging = false;
     }
 
     private void handleDragOver(DragEventArgs e)
@@ -494,15 +483,9 @@
     }
 
     // Click (or tap) places the component at a sensible default location.
-    // On small screens we place it full-screen; on desktop we use the classic 5%/5% 20x10 box.
+    // On small screens we place it full-screen; on desktop we use the original 5%/5% 20x10 box.
     private async Task OnTileClick(string name)
     {
-        if (_suppressClick || _isDragging)
-        {
-            _suppressClick = false;
-            return;
-        }
-
         ComponentName = name;
         bool mobile = await IsMobileAsync();
 
