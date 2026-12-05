@@ -122,7 +122,7 @@
         background-color: color-mix(in srgb, var(--primary-inverted), var(--primary) 30%);
     }
 
-    /* Desktop default width controlled by inline style; mobile overrides below */
+    /* Mobile overrides */
     @@media (max-width: 700px) {
         #component-gallery {
             width: 100% !important;
@@ -152,7 +152,7 @@
         align-items: center;
         gap: 6px;
         padding: 10px 14px;
-        font-size: 13px;
+        font-size: 10px;
         font-weight: 700;
         color: var(--primary-inverted);
         background-color: color-mix(in srgb, var(--primary), var(--primary-inverted) 18%);
@@ -167,7 +167,7 @@
 
     .gallery-group-header .chevron {
         transition: transform 0.2s ease;
-        font-size: 12px;
+        font-size: 10px;
         opacity: 0.8;
     }
 
@@ -177,7 +177,6 @@
 
     .gallery-group-body {
         overflow: hidden;
-        transition: max-height 0.28s ease;
         max-height: 2000px; /* large enough for any group + expanded descriptions */
     }
 
@@ -188,7 +187,7 @@
     .component-tile {
         padding: 9px 16px 9px 20px;
         text-decoration: none;
-        font-size: 12px;
+        font-size: 10px;
         color: var(--primary-inverted);
         background-color: color-mix(in srgb, var(--primary), white 12%);
         border-bottom: 1px solid color-mix(in srgb, var(--primary-inverted) 8%, transparent);
@@ -215,106 +214,6 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-    }
-
-    /* Mobile expanded description under the tile */
-    .component-tile-desc {
-        display: none;
-        margin-top: 8px;
-        padding: 8px 0 4px 0;
-        font-size: 11px;
-        line-height: 1.35;
-        color: color-mix(in srgb, var(--primary-inverted) 85%, transparent);
-        border-top: 1px solid color-mix(in srgb, var(--primary-inverted) 12%, transparent);
-    }
-
-    .component-tile.expanded-mobile .component-tile-desc {
-        display: block;
-    }
-
-    .component-tile-preview {
-        display: none;
-        margin-top: 8px;
-        max-width: 100%;
-        border-radius: 4px;
-        border: 1px solid color-mix(in srgb, var(--primary-inverted) 20%, transparent);
-    }
-
-    .component-tile.expanded-mobile .component-tile-preview {
-        display: block;
-    }
-
-    /* ===== Desktop hover popup ===== */
-    #component-popup {
-        position: fixed;
-        z-index: 70;
-        width: 280px;
-        max-width: min(280px, 40vw);
-        background: color-mix(in srgb, var(--primary), var(--primary-inverted) 8%);
-        border: 1px solid color-mix(in srgb, var(--primary-inverted) 25%, transparent);
-        border-radius: 8px;
-        box-shadow: 0 8px 28px rgba(0,0,0,0.45);
-        padding: 12px 14px;
-        pointer-events: none;
-        opacity: 0;
-        transform: translateX(-6px);
-        transition: opacity 0.18s ease, transform 0.18s ease;
-        color: var(--primary-inverted);
-    }
-
-    #component-popup.visible {
-        opacity: 1;
-        transform: translateX(0);
-    }
-
-    #component-popup h4 {
-        margin: 0 0 6px 0;
-        font-size: 13px;
-        font-weight: 700;
-    }
-
-    #component-popup p {
-        margin: 0 0 10px 0;
-        font-size: 11px;
-        line-height: 1.4;
-        color: color-mix(in srgb, var(--primary-inverted) 90%, transparent);
-    }
-
-    #component-popup img {
-        width: 100%;
-        border-radius: 5px;
-        border: 1px solid color-mix(in srgb, var(--primary-inverted) 18%, transparent);
-        background: #111;
-        object-fit: contain;
-        max-height: 160px;
-    }
-
-    #component-popup .no-preview {
-        font-size: 10px;
-        opacity: 0.55;
-        font-style: italic;
-    }
-
-    /* Hide popup on small screens – we use inline expand instead */
-    @@media (max-width: 700px) {
-        #component-popup {
-            display: none !important;
-        }
-    }
-
-    /* Backdrop when gallery is open on mobile */
-    #gallery-backdrop {
-        display: none;
-        position: fixed;
-        inset: 54px 0 0 0;
-        background: rgba(0,0,0,0.45);
-        z-index: 55;
-    }
-
-    @@media (max-width: 700px) {
-        #gallery-backdrop.visible {
-            display: block;
-        }
     }
 
 </style>
@@ -386,19 +285,9 @@
                              @ondragstart="() => handleDragStart(name)"
                              @ondragend="OnDragEnd"
                              @onclick="() => OnTileClick(name)"
-                             @onmouseenter="() => OnTileMouseEnter(name)"
-                             @onmouseleave="OnTileMouseLeave"
-                             @ontouchstart="() => OnTileTouchStart(name)"
-                             @ontouchend="OnTileTouchEnd"
-                             @ontouchcancel="OnTileTouchEnd"
                              @oncontextmenu:preventDefault>
-                            <span class="component-tile-name">@shortName</span>
-@*                             <div class="component-tile-desc">@meta.Description</div>
-                            @if (!string.IsNullOrEmpty(meta.PreviewImage))
-                            {
-                                <img class="component-tile-preview" src="@meta.PreviewImage" alt="@shortName preview" />
-                            }
- *@                     </div>
+                             <span class="component-tile-name">@shortName</span>
+                        </div>
                     }
                 </div>
             </div>
@@ -407,24 +296,6 @@
 
     @CustomRender
 
-</div>
-
-@* Desktop hover popup *@
-<div id="component-popup" class="@(PopupVisible ? "visible" : "")"
-     style="left: @(PopupLeft)px; top: @(PopupTop)px;">
-    @if (PopupMeta != null)
-    {
-        @* <h4>@PopupMeta.Value.Title</h4>
-        <p>@PopupMeta.Value.Description</p>
-        @if (!string.IsNullOrEmpty(PopupMeta.Value.PreviewImage))
-        {
-            <img src="@PopupMeta.Value.PreviewImage" alt="preview" />
-        }
-        else
-        {
-            <div class="no-preview">No preview image</div>
-        } *@
-    }
 </div>
 
 @if (CopyAreaVisible)
@@ -468,57 +339,9 @@
     private string? MobileExpandedTile = null;
 
     // Hover popup
-    private bool PopupVisible = false;
-    private double PopupLeft = 0;
-    private double PopupTop = 0;
-    private ComponentMeta? PopupMeta = null;
-    private CancellationTokenSource? _hoverCts;
     private CancellationTokenSource? _longPressCts;
     private bool _suppressClick = false; // after long-press we suppress the subsequent click
     private bool _isDragging = false;
-
-    // Simple metadata store – extend this dictionary (or load from attributes / JSON) as needed.
-    // Key = full component type name as stored in ComponentNames.
-    private static readonly Dictionary<string, ComponentMeta> ComponentMetadata = new(StringComparer.OrdinalIgnoreCase)
-    {
-        // Arm
-        ["Arm.ArmQuickStatus"] = new("Arm Quick Status", "Compact live status of the robotic arm joints, currents, and fault flags.", "/images/components/arm-quickstatus.png"),
-        ["Arm.ArmController"] = new("Arm Controller", "Full joint-level control panel with position, velocity, and torque targets.", "/images/components/arm-controller.png"),
-        ["Arm.ArmControls"] = new("Arm Controls", "High-level arm command buttons and mode selectors.", "/images/components/arm-controls.png"),
-        ["Arm.AdvAutoTyping"] = new("Advanced Auto Typing", "Automated typing sequences for the arm end-effector.", null),
-
-        // Autonomy
-        ["Autonomy.AutoControls"] = new("Auto Controls", "Start / pause / abort autonomy and select mission profiles.", "/images/components/auto-controls.png"),
-        ["Autonomy.AutoDrivePower"] = new("Auto Drive Power", "Drive power limits and throttle scaling used by the autonomy stack.", null),
-        ["Autonomy.AutoMonitor"] = new("Auto Monitor", "Live telemetry and health of the autonomy process.", "/images/components/auto-monitor.png"),
-        ["Autonomy.AutoStateDiagram"] = new("Auto State Diagram", "Visual finite-state-machine of the current autonomy state.", null),
-        ["Autonomy.AutoVisualizer"] = new("Auto Visualizer", "Map overlay of planned path, obstacles, and robot pose.", "/images/components/auto-visualizer.png"),
-        ["Autonomy.OperatorState"] = new("Operator State", "Current operator authority and hand-off status.", null),
-        ["Autonomy.Waypoints"] = new("Waypoints", "Create, edit, and reorder mission waypoints.", "/images/components/waypoints.png"),
-
-        // Core
-        ["Core.CameraArguments"] = new("Camera Arguments", "Low-level camera capture parameters (exposure, gain, resolution).", null),
-        ["Core.CameraControls"] = new("Camera Controls", "Pan / tilt / zoom and camera selection.", "/images/components/camera-controls.png"),
-        ["Core.CameraDisplay"] = new("Camera Display", "Live video feed with optional overlays.", "/images/components/camera-display.png"),
-        ["Core.Drive"] = new("Drive", "Manual drive joystick and speed controls.", "/images/components/drive.png"),
-        ["Core.DriveStatus"] = new("Drive Status", "Wheel velocities, currents, and temperature readouts.", null),
-        ["Core.DroneGPS"] = new("Drone GPS", "GPS position and heading of the companion drone.", null),
-        ["Core.Gimbals"] = new("Gimbals", "Gimbal angle control and stabilization status.", null),
-        ["Core.GPS"] = new("GPS", "Primary rover GPS position, fix quality, and satellites.", "/images/components/gps.png"),
-        ["Core.Lighting"] = new("Lighting", "Headlights, indicators, and auxiliary lighting control.", null),
-        ["Core.ManualPacketSender"] = new("Manual Packet Sender", "Send arbitrary RoveComm packets for debugging.", null),
-        ["Core.Map"] = new("Map", "Interactive map with rover, waypoints, and layers.", "/images/components/map.png"),
-    };
-
-    private record ComponentMeta(string Title, string Description, string? PreviewImage);
-
-    private ComponentMeta GetComponentMeta(string fullName)
-    {
-        if (ComponentMetadata.TryGetValue(fullName, out var meta))
-            return meta;
-        var shortName = fullName.Contains('.') ? fullName[(fullName.IndexOf('.') + 1)..] : fullName;
-        return new ComponentMeta(shortName, "No description available yet.", null);
-    }
 
     public MainLayout()
     {
@@ -599,7 +422,6 @@
         // On narrow viewports the CSS media query forces 100% width; we still set a sensible desktop value.
         componentGalleryWidth = "280px";
         MobileExpandedTile = null;
-        HidePopup();
     }
 
     private void closeComponentGallery()
@@ -607,7 +429,6 @@
         componentGalleryOpen = false;
         componentGalleryWidth = "0";
         MobileExpandedTile = null;
-        HidePopup();
     }
 
     private void OnLayoutClick()
@@ -634,9 +455,7 @@
     private void handleDragStart(String componentName)
     {
         _isDragging = true;
-        HidePopup();
         ComponentName = componentName;
-        // Keep gallery open on desktop so user can keep dragging; on mobile the gallery is full-width so we leave it.
     }
 
     private void OnDragEnd()
@@ -712,68 +531,6 @@
         {
             return false;
         }
-    }
-
-    // ===== Desktop hover popup (delayed) =====
-    private async void OnTileMouseEnter(string name)
-    {
-        if (await IsMobileAsync()) return;
-
-        _hoverCts?.Cancel();
-        _hoverCts = new CancellationTokenSource();
-        var token = _hoverCts.Token;
-
-        try
-        {
-            await Task.Delay(450, token); // "long enough"
-            if (token.IsCancellationRequested) return;
-
-            var meta = GetComponentMeta(name);
-            PopupMeta = meta;
-            // Position just to the right of the open gallery
-            PopupLeft = 290;
-            PopupTop = 80;
-            PopupVisible = true;
-            await InvokeAsync(StateHasChanged);
-        }
-        catch (TaskCanceledException) { }
-    }
-
-    private void OnTileMouseLeave()
-    {
-        _hoverCts?.Cancel();
-        HidePopup();
-    }
-
-    private void HidePopup()
-    {
-        PopupVisible = false;
-        PopupMeta = null;
-    }
-
-    // ===== Mobile long-press → expand description under the tile =====
-    private async void OnTileTouchStart(string name)
-    {
-        _longPressCts?.Cancel();
-        _longPressCts = new CancellationTokenSource();
-        var token = _longPressCts.Token;
-
-        try
-        {
-            await Task.Delay(480, token);
-            if (token.IsCancellationRequested) return;
-
-            // Long-press detected
-            _suppressClick = true;
-            MobileExpandedTile = (MobileExpandedTile == name) ? null : name;
-            await InvokeAsync(StateHasChanged);
-        }
-        catch (TaskCanceledException) { }
-    }
-
-    private void OnTileTouchEnd()
-    {
-        _longPressCts?.Cancel();
     }
 
     [JSInvokable]
@@ -1009,9 +766,5 @@
         _databaseService.UnsubscribeFromEntityDeleted(typeof(Page), PageID, PageChanged);
         _databaseService.UnsubscribeFromTableChanges(typeof(Page), TableChanged);
         ObjectReference?.Dispose();
-        _hoverCts?.Cancel();
-        _hoverCts?.Dispose();
-        _longPressCts?.Cancel();
-        _longPressCts?.Dispose();
     }
 }
