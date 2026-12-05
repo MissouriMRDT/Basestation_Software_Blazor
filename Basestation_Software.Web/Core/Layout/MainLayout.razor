@@ -277,7 +277,6 @@
                 <div class="gallery-group-body @(isExpanded ? "" : "collapsed")">
                     @foreach (string name in group.Value)
                     {
-                        // var meta = GetComponentMeta(name);
                         var shortName = name.Contains('.') ? name[(name.IndexOf('.') + 1)..] : name;
                         var isMobileExpanded = MobileExpandedTile == name;
                         <div class="component-tile @(isMobileExpanded ? "expanded-mobile" : "")"
@@ -337,11 +336,6 @@
     private HashSet<string> ExpandedGroups = new(StringComparer.OrdinalIgnoreCase);
     private string? MobileExpandedTile = null;
 
-    // Hover popup
-    // private CancellationTokenSource? _longPressCts;
-    // private bool _suppressClick = false; // after long-press we suppress the subsequent click
-    // private bool _isDragging = false;
-    
     public MainLayout()
     {
         PageSaveTimer = new(async _ => await SavePage());
