@@ -33,12 +33,11 @@
 
 @code {
     bool LastProcessGamepadInputOK = false;
-    private bool _outputEnabled = true;
     GamepadSelector _gamepadSelector = new();
 
     public double DeadZone = 0.3;
     public static readonly double RPM_PER_SPEED = 1;
-    private short speed { get => _speed; set { _speed = value; if (_outputEnabled) _RoveCommService.Boards.SignalStack.OpenLoop(_speed); } }
+    private short speed { get => _speed; set { _speed = value; if (OpService.SignalEnabled) _RoveCommService.Boards.SignalStack.OpenLoop(_speed); } }
     private double _scale = 350;
     short _speed = 0;
     private double _bsLat = 0, _bsLon = 0;
@@ -77,6 +76,6 @@
             if (gamepad.Axes.Length < 1) return false;
             speed = Math.Abs(gamepad.Axes[0]) <= DeadZone ? (short)0 : (short)(gamepad.Axes[0] * _scale);
         }
-        return _outputEnabled;
+        return OpService.SignalEnabled;
     }
 }
