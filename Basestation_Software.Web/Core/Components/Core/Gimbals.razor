@@ -33,8 +33,6 @@
         }
     }
 
-
-    private bool _outputEnabled = true;
     private GamepadSelector? _gamepadSelector;
     private GamepadScheme? _gamepadScheme;
     private ControlScheme _controlScheme = new()
@@ -74,7 +72,7 @@
         if (!gamepad.Connected || _gamepadScheme == null) return false;
         float[] inputs = _gamepadScheme.Update(gamepad);
 
-        if (!_outputEnabled) return false;
+        if (!OpService.IsGimbalsEnabled) return false;
 
         for (int i = 0; i < _angles.Length; i++)
         {
