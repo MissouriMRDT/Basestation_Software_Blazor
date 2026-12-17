@@ -1,0 +1,42 @@
+title: Basestation Software Binder
+description: Central engineering reference and operations manual for the MRDT Basestation Software.
+
+url: "https://docs.themrdt.org"
+baseurl: "/basestation/_j"
+
+remote_theme: "godalming123/minimal"
+plugins:
+  - jekyll-remote-theme
+  - jekyll-optional-front-matter
+
+repository: "MissouriMRDT/Basestation_Software_Blazor"
+
+navigation:
+  - link: "/"
+    name: "Home"
+  - link: "https://docs.themrdt.org"
+    name: "Return to RoveSoDocs"
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: "default"
+
+exclude:
+  - vendor
+  - vendor/*
+  - .bundle
+  - .sass-cache
+  - .jekyll-cache
+  - gemfiles
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - "*.pdf"
+  - "Autonomy_Binder_Pandoc.md"
