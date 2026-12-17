@@ -51,7 +51,6 @@
     // State
     private GamepadSelector? _gamepadSelector;
     private Scheme SelectedScheme;
-    private bool _outputEnabled = true;
     private double DriveSpeed = 0.8;
 
     private double DeadZone = 0.3;
@@ -113,14 +112,14 @@
                         // Bump forward.
                         LeftSpeed = finalBumpSpeed;
                         RightSpeed = finalBumpSpeed;
-                        if (_outputEnabled) _RoveCommService.Boards.Core.DriveLeftRight((float)LeftSpeed, (float)RightSpeed);
+                        if (OpService.DriveEnabled) _RoveCommService.Boards.Core.DriveLeftRight((float)LeftSpeed, (float)RightSpeed);
                     }
                     else if (gamepad.Pressed[2])
                     {
                         // Bump backward.
                         LeftSpeed = -finalBumpSpeed;
                         RightSpeed = -finalBumpSpeed;
-                        if (_outputEnabled) _RoveCommService.Boards.Core.DriveLeftRight((float)LeftSpeed, (float)RightSpeed);
+                        if (OpService.DriveEnabled) _RoveCommService.Boards.Core.DriveLeftRight((float)LeftSpeed, (float)RightSpeed);
                     }
                     else if (gamepad.Pressed[3])
                     {
@@ -128,7 +127,7 @@
                         // Bump backward.
                         LeftSpeed = finalBumpSpeed * 2f;
                         RightSpeed = -finalBumpSpeed * 2f;
-                        if (_outputEnabled) _RoveCommService.Boards.Core.DriveLeftRight((float)LeftSpeed, (float)RightSpeed);
+                        if (OpService.DriveEnabled) _RoveCommService.Boards.Core.DriveLeftRight((float)LeftSpeed, (float)RightSpeed);
                     }
                     else if (gamepad.Pressed[5])
                     {
@@ -136,7 +135,7 @@
                         // Bump backward.
                         LeftSpeed = -finalBumpSpeed * 2f;
                         RightSpeed = finalBumpSpeed * 2f;
-                        if (_outputEnabled) _RoveCommService.Boards.Core.DriveLeftRight((float)LeftSpeed, (float)RightSpeed);
+                        if (OpService.DriveEnabled) _RoveCommService.Boards.Core.DriveLeftRight((float)LeftSpeed, (float)RightSpeed);
                     }
                     else
                     {
@@ -151,7 +150,7 @@
                         LeftSpeed = Utils.ClampMap(LeftSpeed, -1, 1, -DriveSpeed, DriveSpeed) * throttle;
                         RightSpeed = Utils.ClampMap(RightSpeed, -1, 1, -DriveSpeed, DriveSpeed) * throttle;
 
-                        if (_outputEnabled) _RoveCommService.Boards.Core.DriveLeftRight((float)LeftSpeed, (float)RightSpeed);
+                        if (OpService.DriveEnabled) _RoveCommService.Boards.Core.DriveLeftRight((float)LeftSpeed, (float)RightSpeed);
                     }
                     break;
                 }
@@ -190,14 +189,14 @@
                         // Bump forward.
                         LeftSpeed = BUMP_SPEED;
                         RightSpeed = BUMP_SPEED;
-                        if (_outputEnabled) _RoveCommService.Boards.Core.DriveLeftRight((float)LeftSpeed, (float)RightSpeed);
+                        if (OpService.DriveEnabled) _RoveCommService.Boards.Core.DriveLeftRight((float)LeftSpeed, (float)RightSpeed);
                     }
                     else if (gamepad.Pressed[13])
                     {
                         // Bump backward.
                         LeftSpeed = -BUMP_SPEED;
                         RightSpeed = -BUMP_SPEED;
-                        if (_outputEnabled) _RoveCommService.Boards.Core.DriveLeftRight((float)LeftSpeed, (float)RightSpeed);
+                        if (OpService.DriveEnabled) _RoveCommService.Boards.Core.DriveLeftRight((float)LeftSpeed, (float)RightSpeed);
                     }
                     else
                     {
@@ -210,7 +209,7 @@
                         LeftSpeed = Utils.ClampMap(LeftSpeed, -1, 1, -DriveSpeed, DriveSpeed);
                         RightSpeed = Utils.ClampMap(RightSpeed, -1, 1, -DriveSpeed, DriveSpeed);
 
-                        if (_outputEnabled) _RoveCommService.Boards.Core.DriveLeftRight((float)LeftSpeed, (float)RightSpeed);
+                        if (OpService.DriveEnabled) _RoveCommService.Boards.Core.DriveLeftRight((float)LeftSpeed, (float)RightSpeed);
                     }
                     break;
                 }
@@ -249,7 +248,7 @@
                     LeftSpeed = Utils.ClampMap(left, -1.0, 1.0, -DriveSpeed, DriveSpeed);
                     RightSpeed = Utils.ClampMap(right, -1.0, 1.0, -DriveSpeed, DriveSpeed);
 
-                    if (_outputEnabled) _RoveCommService.Boards.Core.DriveLeftRight((float)LeftSpeed, (float)RightSpeed);
+                    if (OpService.DriveEnabled) _RoveCommService.Boards.Core.DriveLeftRight((float)LeftSpeed, (float)RightSpeed);
                     break;
                 }
         }
