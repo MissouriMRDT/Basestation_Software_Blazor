@@ -343,6 +343,7 @@
         else if (e.Key == keybind.OpenCopyArea)
         {
             OpenCopyArea();
+            await InvokeAsync(StateHasChanged);
         }
         else if (e.Key == keybind.OpenMacrosModal)
         {
@@ -355,6 +356,7 @@
         else if (e.Key == keybind.Luna)
         {
             _luna = !_luna;
+            await InvokeAsync(StateHasChanged);
         }
         else if (e.Key == keybind.ToggleLightMode)
         {
