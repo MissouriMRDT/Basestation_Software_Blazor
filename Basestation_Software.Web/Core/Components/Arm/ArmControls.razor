@@ -31,7 +31,7 @@
         <button class="success" @onclick=SavePreset><i class="bi-floppy" /></button>
         <button class="danger" @onclick=DeletePreset><i class="bi-trash" /></button>
     </div>
-    <button class="warning" @onclick=@(() => _outputEnabled = false)>STOP</button>
+    <button class="warning" @onclick=@(() => OpService.AControlsEnabled = false)>STOP</button>
     <button class="danger" @onclick=@(() => _RoveCommService.Boards.PMS.DisableBus(1 << 2))>ESTOP</button>
     <button class="warning" @onclick=@(() => _RoveCommService.Boards.PMS.EnableBus(1 << 2))>UNESTOP</button>
     <button @onclick=@(() => _RoveCommService.Boards.Arm.CalibrateEncoder(1 << 0))>Calibrate X</button>
@@ -149,7 +149,6 @@
     }
 
     // Member variables
-    private bool _outputEnabled = true;
     private GamepadSelector? _gamepadSelector;
     private GamepadScheme? _gamepadScheme;
     private static readonly string[] _axisNames = ["X", "Y", "Z", "J2", "J3", "J4", "J5", "J6", "Gripper", "Linear Servo", "Laser", "Cache"];
@@ -221,7 +220,7 @@
         if (!gamepad.Connected || _gamepadScheme == null) return false;
         float[] inputs = _gamepadScheme.Update(gamepad);
 
-        if (!_outputEnabled) return false;
+        if (!OpService.AControlsEnabled) return false;
 
         _RoveCommService.Boards.Arm.GripperOpenLoop((short)Math.Clamp(inputs[8] * _preset.GripperSpeed * short.MaxValue, short.MinValue, short.MaxValue));
         _linearServo = Math.Clamp(_linearServo + inputs[9] * _preset.LinearServoSpeed * LinearServoMaxDegreesPerSecond * deltaT, 0, 180);
