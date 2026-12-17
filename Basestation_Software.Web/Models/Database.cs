@@ -60,6 +60,10 @@ public class DatabaseContext : DbContext
     }
 
     // DbSets correspond to tables in data.db.
+    
+    // If adding to the database schema, run:
+    //     dotnet ef migrations add MigrationName --project "Basestation_Software.Web\Basestation_Software.Web.csproj"
+    // This ensures the database is kept up to date for other users.
 
     public DbSet<Page> Pages { get; set; }
     public DbSet<GPSWaypoint> Waypoints { get; set; }
