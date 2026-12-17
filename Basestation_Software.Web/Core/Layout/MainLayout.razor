@@ -1,5 +1,5 @@
 @page "/{PageID:guid=00000000-0000-0000-0000-000000000000}"
-@implements IDisposable
+@implements IAsyncDisposable
 @using Basestation_Software.Web.Models
 @using System.Text.Json;
 @using Microsoft.AspNetCore.Mvc.ModelBinding
@@ -121,7 +121,7 @@
     <a class="dismiss">🗙</a>
 </div>
 
-<div id="layout-grid" tabindex="0" @onkeydown="HandleKeyDown" @ref="_layoutGridRef">
+<div id="layout-grid">
     @CustomRender
 </div>
 
@@ -141,13 +141,13 @@
     private bool CopyAreaVisible = false;
     private MacrosModal? _macrosModal;
     private DotNetObjectReference<MainLayout>? ObjectReference;
+    private IJSObjectReference? _hotkeysModule;
     private bool RegisterComponents = false;
     private Timer PageSaveTimer;
     private List<string> ComponentNames = new();
     private string ComponentName = "";
     private bool _luna = false;
     private bool _light = false;
-    private ElementReference _layoutGridRef;
 
     public MainLayout()
     {
@@ -184,8 +184,11 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
+        {
             await _IJSRuntime.InvokeVoidAsync("components.setDotNetComponent", ObjectReference);
-        await _layoutGridRef.FocusAsync();
+            _hotkeysModule = await _IJSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/hotkeys.js");
+            await _hotkeysModule.InvokeVoidAsync("register", ObjectReference);
+        }
         if (firstRender || RegisterComponents)
         {
             await _IJSRuntime.InvokeVoidAsync("components.registerComponents");
@@ -251,7 +254,6 @@
             _databaseService.SubscribeToEntityChanges(typeof(Page), PageID, PageChanged);
             _databaseService.SubscribeToEntityDeleted(typeof(Page), PageID, PageChanged);
         }
-        await _layoutGridRef.FocusAsync();
     }
 
     private async Task TableChanged()
@@ -284,6 +286,9 @@
         RegisterComponents = true;
         await InvokeAsync(StateHasChanged);
     }
+
+    [JSInvokable]
+    public Task HandleDocumentKeyDown(string key) => HandleKeyDown(new KeyboardEventArgs { Key = key });
 
     private async Task HandleKeyDown(KeyboardEventArgs e)
     {
@@ -517,11 +522,32 @@
         await MacrosEnabledChanged.InvokeAsync(MacrosEnabled);
     }
 
-    void IDisposable.Dispose()
+    async ValueTask IAsyncDisposable.DisposeAsync()
     {
         _databaseService.UnsubscribeFromEntityChanges(typeof(Page), PageID, PageChanged);
         _databaseService.UnsubscribeFromEntityDeleted(typeof(Page), PageID, PageChanged);
         _databaseService.UnsubscribeFromTableChanges(typeof(Page), TableChanged);
+        PageSaveTimer.Dispose();
+
+        if (_hotkeysModule is not null)
+        {
+            try
+            {
+                await _hotkeysModule.InvokeVoidAsync("dispose");
+            }
+            catch (Microsoft.JSInterop.JSDisconnectedException)
+            {
+            }
+
+            try
+            {
+                await _hotkeysModule.DisposeAsync();
+            }
+            catch (Microsoft.JSInterop.JSDisconnectedException)
+            {
+            }
+        }
+
         ObjectReference?.Dispose();
     }
 }
