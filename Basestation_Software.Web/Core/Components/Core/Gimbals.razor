@@ -1,10 +1,10 @@
 @inject Rover3DService _Rover3DService
 @inject RoveCommService _RoveCommService
-@inject OpService _opService
+@inject OpService _OpService
 
 <div class="component-header">
     <h3>Gimbals</h3>
-    <input type="checkbox" class="output-enabled" @bind=_outputEnabled title="Disable Output" />
+    <input type="checkbox" class="output-enabled" @bind="OpService.IsGimbalsEnabled" />
     <GamepadSelector @ref=_gamepadSelector OnUpdate=Update />
 </div>
 <div class="component-body">
@@ -33,8 +33,6 @@
         }
     }
 
-
-    private bool _outputEnabled = true;
     private GamepadSelector? _gamepadSelector;
     private GamepadScheme? _gamepadScheme;
     private ControlScheme _controlScheme = new()
@@ -74,7 +72,7 @@
         if (!gamepad.Connected || _gamepadScheme == null) return false;
         float[] inputs = _gamepadScheme.Update(gamepad);
 
-        if (!_outputEnabled) return false;
+        if (!OpService.IsGimbalsEnabled) return false;
 
         for (int i = 0; i < _angles.Length; i++)
         {
