@@ -263,7 +263,7 @@
 
     public const uint TELEMETRY_TIMEOUT = 2_000; // ms
     private System.Threading.Timer TelemetryWatchdog1;
-    private System.Threading.Timer TelemetryWatchdog2;
+    // private System.Threading.Timer TelemetryWatchdog2;
 
     private int _sourceIndex = 0;
 
@@ -277,7 +277,7 @@
     public CameraControls()
     {
         TelemetryWatchdog1 = new System.Threading.Timer(WatchdogTimeout, 1, Timeout.Infinite, Timeout.Infinite);
-        TelemetryWatchdog2 = new System.Threading.Timer(WatchdogTimeout, 2, Timeout.Infinite, Timeout.Infinite);
+        // TelemetryWatchdog2 = new System.Threading.Timer(WatchdogTimeout, 2, Timeout.Infinite, Timeout.Infinite);
         for (int i = 0; i < 8; i++)
         {
             _ffmpegArguments[i] = new();
@@ -287,11 +287,11 @@
     protected override void OnInitialized()
     {
         TelemetryWatchdog1.Change(TELEMETRY_TIMEOUT, Timeout.Infinite);
-        TelemetryWatchdog2.Change(TELEMETRY_TIMEOUT, Timeout.Infinite);
+        // TelemetryWatchdog2.Change(TELEMETRY_TIMEOUT, Timeout.Infinite);
 
         _RoveCommService.Boards.Camera1.OnAvailableCameras(async packet =>
         {
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 8; i++)
             {
                 _streaming[i] = (_RoveCommService.Boards.Camera1.AvailableCameras_Streaming & (1 << i)) != 0;
                 _connected[i] = (_RoveCommService.Boards.Camera1.AvailableCameras_Connected & (1 << i)) != 0;
@@ -299,16 +299,7 @@
             await ResetWatchdog(packet);
         });
         _RoveCommService.Boards.Camera1.OnUtilization(ResetWatchdog);
-        _RoveCommService.Boards.Camera2.OnAvailableCameras(async packet =>
-        {
-            for (int i = 0; i < 4; i++)
-            {
-                _streaming[i + 4] = (_RoveCommService.Boards.Camera2.AvailableCameras_Streaming & (1 << i)) != 0;
-                _connected[i + 4] = (_RoveCommService.Boards.Camera2.AvailableCameras_Connected & (1 << i)) != 0;
-            }
-            await ResetWatchdog(packet);
-        });
-        _RoveCommService.Boards.Camera2.OnUtilization(ResetWatchdog);
+       
         _CameraService.Names.CollectionChanged += CameraNamesChanged;
     }
 
@@ -329,7 +320,7 @@
         else if (packet.DataID / 1000 == 13)
         {
             _connected2 = true;
-            TelemetryWatchdog2.Change(TELEMETRY_TIMEOUT, Timeout.Infinite);
+            // TelemetryWatchdog2.Change(TELEMETRY_TIMEOUT, Timeout.Infinite);
         }
         await InvokeAsync(StateHasChanged);
     }
@@ -351,11 +342,8 @@
     }
 
     private void TakePicture()
-    {
-        if (_sourceIndex < 4)
-            _RoveCommService.Boards.Camera1.TakePicture((byte)(_sourceIndex % 4), 1);
-        else
-            _RoveCommService.Boards.Camera2.TakePicture((byte)(_sourceIndex % 4), 1);
+    {            
+        _RoveCommService.Boards.Camera1.TakePicture((byte)(_sourceIndex), 1);
     }
 
     private void SaveImage()
@@ -392,10 +380,7 @@
             SetFFMPEGArguments();
             _ffmpegArguments[source].Sent = true;
         }
-        if (_sourceIndex < 4)
-            _RoveCommService.Boards.Camera1.ToggleStream((byte)(_sourceIndex % 4), (byte)(restartStream ? 1 : 0));
-        else
-            _RoveCommService.Boards.Camera2.ToggleStream((byte)(_sourceIndex % 4), (byte)(restartStream ? 1 : 0));
+        _RoveCommService.Boards.Camera1.ToggleStream((byte)(_sourceIndex), (byte)(restartStream ? 1 : 0));
     }
 
     private void MarkUnsent() => _p.Sent = false;
@@ -467,10 +452,7 @@ rtp
 rtp://$ip:$port?pkt_size=1200";
 
         char[] characters = ((char)(_sourceIndex % 4) + ffmpeg_arguments.Replace("\n", "\x1f") + '\x00').ToCharArray();
-        if (_sourceIndex < 4)
-            _RoveCommService.Boards.Camera1.SetFFMPEGArguments(characters);
-        else
-            _RoveCommService.Boards.Camera2.SetFFMPEGArguments(characters);
+        _RoveCommService.Boards.Camera1.SetFFMPEGArguments(characters);
     }
 
     private void CropX()
@@ -483,10 +465,7 @@ rtp://$ip:$port?pkt_size=1200";
         (int x, int y, int w, int h) = GetCropParameters(_p, input_size.Item1, input_size.Item2);
 
         char[] characters = ((char)(_sourceIndex % 4) + $"crop x {x}\x00").ToCharArray();
-        if (_sourceIndex < 4)
-            _RoveCommService.Boards.Camera1.ZMQCommands(characters);
-        else
-            _RoveCommService.Boards.Camera2.ZMQCommands(characters);
+        _RoveCommService.Boards.Camera1.ZMQCommands(characters);
     }
 
     private void CropY()
@@ -498,11 +477,8 @@ rtp://$ip:$port?pkt_size=1200";
 
         (int x, int y, int w, int h) = GetCropParameters(_p, input_size.Item1, input_size.Item2);
 
-        char[] characters = ((char)(_sourceIndex % 4) + $"crop y {y}\x00").ToCharArray();
-        if (_sourceIndex < 4)
-            _RoveCommService.Boards.Camera1.ZMQCommands(characters);
-        else
-            _RoveCommService.Boards.Camera2.ZMQCommands(characters);
+        char[] characters = ((char)(_sourceIndex) + $"crop y {y}\x00").ToCharArray();
+        _RoveCommService.Boards.Camera1.ZMQCommands(characters);
     }
 
     private void CropZ()
@@ -515,11 +491,8 @@ rtp://$ip:$port?pkt_size=1200";
         (int x, int y, int w, int h) = GetCropParameters(_p, input_size.Item1, input_size.Item2);
         int fontsize = w / 20;
 
-        char[] characters = ((char)(_sourceIndex % 4) + $"crop x {x}\x001fcrop y {y}\x001fcrop w {w}\x001fcrop h {h}\x001fdrawtext reinit text=|||||||||:fontsize={fontsize}:x='abs(mod(t*(w-text_w)*0.5,(w-text_w)*2)-(w-text_w))':box=1:boxcolor=#0d6efd:fontcolor=#0d6efd\x00").ToCharArray();
-        if (_sourceIndex < 4)
-            _RoveCommService.Boards.Camera1.ZMQCommands(characters);
-        else
-            _RoveCommService.Boards.Camera2.ZMQCommands(characters);
+        char[] characters = ((char)(_sourceIndex) + $"crop x {x}\x001fcrop y {y}\x001fcrop w {w}\x001fcrop h {h}\x001fdrawtext reinit text=|||||||||:fontsize={fontsize}:x='abs(mod(t*(w-text_w)*0.5,(w-text_w)*2)-(w-text_w))':box=1:boxcolor=#0d6efd:fontcolor=#0d6efd\x00").ToCharArray();
+        _RoveCommService.Boards.Camera1.ZMQCommands(characters);
     }
 
     private void SetPictureArguments()
