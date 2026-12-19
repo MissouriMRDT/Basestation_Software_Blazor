@@ -327,13 +327,10 @@
 
     private string GetClass(int i)
     {
-        if (i < 4)
-            return !_connected1 ? "camera-disconnected" : _streaming[i] ? "camera-streaming" : _connected[i] ? "camera-available" : "camera-none";
-        else
-            return !_connected2 ? "camera-disconnected" : _streaming[i] ? "camera-streaming" : _connected[i] ? "camera-available" : "camera-none";
+        return !_connected1 ? "camera-disconnected" : _streaming[i] ? "camera-streaming" : _connected[i] ? "camera-available" : "camera-none";
     }
 
-    private string GetTitle(int i) => (i < 4 ? !_connected1 : !_connected2) ? "Camera server has not sent RoveComm telemetry to Basestation within the last 10s." : _streaming[i] ? "Camera server detects camera, ffmpeg stream running." : _connected[i] ? "Camera server detects camera, ffmpeg stream not running." : "Camera server does not detect camera.";
+    private string GetTitle(int i) => (!_connected1) ? "Camera server has not sent RoveComm telemetry to Basestation within the last 10s." : _streaming[i] ? "Camera server detects camera, ffmpeg stream running." : _connected[i] ? "Camera server detects camera, ffmpeg stream not running." : "Camera server does not detect camera.";
 
     private async Task SetSource(int newSourceIndex)
     {
