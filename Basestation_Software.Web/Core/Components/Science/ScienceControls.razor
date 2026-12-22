@@ -3,7 +3,7 @@
 
 <div class="component-header" style="display: flex">
     <h3>Science Controls</h3>
-    <input type="checkbox" class="output-enabled" @bind=_outputEnabled />
+    <input type="checkbox" class="output-enabled" @bind="OpService.SControlsEnabled" />
     <GamepadSelector @ref=_gamepadSelector OnUpdate=Update />
 </div>
 <div class="component-body">
@@ -66,7 +66,6 @@
 
 @code {
     // Member variables
-    private bool _outputEnabled = true;
     private GamepadSelector? _gamepadSelector;
     private bool LastProcessGamepadInputOK = false;
     private GamepadScheme? _gamepadScheme;
@@ -111,7 +110,7 @@
 
         _afFilterPosition = Math.Clamp(_afFilterPosition + inputs[3] * 25 * deltaT, 0, 180);
 
-        if (!_outputEnabled) return false;
+        if (!OpService.SControlsEnabled) return false;
 
         _RoveCommService.Boards.Auger.AugerAxis((short)Math.Clamp(inputs[0] * short.MaxValue, short.MinValue, short.MaxValue));
         _RoveCommService.Boards.Auger.RunAuger((short)Math.Clamp(inputs[1] * 1000, -1000, 1000));
@@ -150,12 +149,12 @@
     {
         if (i < 0 || i >= AFFilterPositions.Length) return;
         _afFilterPosition = AFFilterPositions[i];
-        if (_outputEnabled) _RoveCommService.Boards.Auger.AugerServo((short)_afFilterPosition, _soilTrapdoorPosition);
+        if (OpService.SControlsEnabled) _RoveCommService.Boards.Auger.AugerServo((short)_afFilterPosition, _soilTrapdoorPosition);
     }
 
     private void SoilTrapdoor(bool cache)
     {
         _soilTrapdoorPosition = SoilTrapdorPositions[cache ? 1 : 0];
-        if (_outputEnabled) _RoveCommService.Boards.Auger.AugerServo((short)_afFilterPosition, _soilTrapdoorPosition);
+        if (OpService.SControlsEnabled) _RoveCommService.Boards.Auger.AugerServo((short)_afFilterPosition, _soilTrapdoorPosition);
     }
 }

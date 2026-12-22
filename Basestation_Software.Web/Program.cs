@@ -2,11 +2,17 @@ using Basestation_Software.Web.Core;
 using Basestation_Software.Web.Core.Services;
 using Basestation_Software.Web.Models;
 using Blazored.Toast;
+using Microsoft.EntityFrameworkCore;
 using RoveComm;
 
 #pragma warning disable IDE0211 // Convert to 'Program.Main' style program
 
-using (var context = new DatabaseContext()) { context.Database.EnsureCreated(); }
+Directory.CreateDirectory("Data");
+
+using (var context = new DatabaseContext())
+{
+    DatabaseInitializer.InitializeDatabase(context);
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -52,3 +58,45 @@ app.MapGet("/MapTiles/{z}/{y}/{x}.png", TileController.GetMapTileImage);
 app.MapGet("/LidarTiles/{z}/{y}/{x}.png", TileController.GetLidarTileImage);
 
 app.Run();
+
+public static class DatabaseInitializer
+{
+    public static void InitializeDatabase(DatabaseContext context)
+    {
+        bool databaseExisted = File.Exists("Data/data.db");
+
+        context.Database.OpenConnection();
+        using (var command = context.Database.GetDbConnection().CreateCommand())
+        {
+            command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = '__EFMigrationsHistory'";
+            long migrationHistoryTableCount = Convert.ToInt64(command.ExecuteScalar());
+
+            long initialMigrationCount = 0;
+            if (migrationHistoryTableCount > 0)
+            {
+                command.CommandText = "SELECT COUNT(*) FROM \"__EFMigrationsHistory\" WHERE \"MigrationId\" = '20261217145647_InitialSchema';";
+                initialMigrationCount = Convert.ToInt64(command.ExecuteScalar());
+            }
+
+            if (databaseExisted && (migrationHistoryTableCount == 0 || initialMigrationCount == 0))
+            {
+                command.CommandText = "CREATE TABLE IF NOT EXISTS \"__EFMigrationsHistory\" (\"MigrationId\" TEXT NOT NULL CONSTRAINT \"PK___EFMigrationsHistory\" PRIMARY KEY, \"ProductVersion\" TEXT NOT NULL);";
+                command.ExecuteNonQuery();
+
+                string createScript = context.Database.GenerateCreateScript();
+                foreach (System.Text.RegularExpressions.Match match in
+                    System.Text.RegularExpressions.Regex.Matches(createScript, @"CREATE TABLE\b.*?;", System.Text.RegularExpressions.RegexOptions.Singleline))
+                {
+                    command.CommandText = match.Value.Replace("CREATE TABLE", "CREATE TABLE IF NOT EXISTS", StringComparison.Ordinal);
+                    command.ExecuteNonQuery();
+                }
+
+                command.CommandText = "INSERT OR IGNORE INTO \"__EFMigrationsHistory\" (\"MigrationId\", \"ProductVersion\") VALUES ('20261217145647_InitialSchema', '10.0.2');";
+                command.ExecuteNonQuery();
+            }
+        }
+        context.Database.CloseConnection();
+
+        context.Database.Migrate();
+    }
+}

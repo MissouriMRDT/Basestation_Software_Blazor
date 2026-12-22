@@ -1,5 +1,5 @@
 @page "/{PageID:guid=00000000-0000-0000-0000-000000000000}"
-@implements IDisposable
+@implements IAsyncDisposable
 @using Basestation_Software.Web.Models
 @using System.Text.Json;
 @using Microsoft.AspNetCore.Mvc.ModelBinding
@@ -12,6 +12,7 @@
 @inject DatabaseService _databaseService
 @inject IDbContextFactory<DatabaseContext> _dbContextFactory
 @inject RoveCommService _RoveCommService
+@inject OpService _opService;
 
 <PageTitle>MRDT Basestation</PageTitle>
 
@@ -32,6 +33,7 @@
     #layout-grid {
         position: fixed;
         inset: 54px 0 0 0;
+        outline: none;
     }
 
     #layout-grid>div {
@@ -53,6 +55,14 @@
 
     html.light #resubscribe>img {
         filter: invert(100%);
+    }
+
+    #macrosEnabledText {
+        position: fixed;
+        top: 10px;
+        right: 12px;
+        margin: 0;
+        z-index: 1000;
     }
 </style>
 @if (_luna)
@@ -79,22 +89,23 @@
     <button class="success" @onclick=NewPage title="New Page"><i class="bi-file-earmark-plus" /></button>
     <button class="danger" @onclick=DeletePage title="Delete Page"><i class="bi-trash" /></button>
     <button class="success" @onclick=OpenCopyArea title="Edit Page"><i class="bi-pencil" /></button>
+    <button class="success" @onclick=OpenMacrosModal title="Edit Macros"><i class="bi-pencil" /></button>
     <button class="success" @onclick=SavePage title="Save Page"><i class="bi-floppy" /></button>
     <button @onclick=@(() => _luna = !_luna)><i class="bi-moon" /></button>
     <button checked=@_light @onclick=ToggleLightMode><i class="bi-sun" /></button>
-    <select id="pageSelect" value="@PageID" @onchange=@(async (ChangeEventArgs __e) => { if (Guid.TryParse(__e?.Value as string, out Guid guid)) await Navigate(guid); })>
-        <option value="00000000-0000-0000-0000-000000000000">Default</option>
-        @SelectOptions
-    </select>
+    <button @onclick="Switch" title="Toggle macros" aria-label="Toggle macros">
+        <i class="@(MacrosEnabled ? "bi-toggle-on" : "bi-toggle-off")" aria-hidden="true" />
+    </button> <select id="pageSelect" value="@PageID" @onchange=@(async (ChangeEventArgs __e) => { if (Guid.TryParse(__e?.Value as string, out Guid guid)) await Navigate(guid); })>
+    <option value="00000000-0000-0000-0000-000000000000">Default</option>
+    @SelectOptions
+</select>
 </div>
+<MacrosModal @ref="_macrosModal" />
 <BlazoredToasts ShowProgressBar="false" Timeout="10">
     <CloseButtonContent>
         <i class="bi-x-circle" />
     </CloseButtonContent>
 </BlazoredToasts>
-<div id="layout-grid">
-    @CustomRender
-</div>
 @if (CopyAreaVisible)
 {
     <div id="copy-area">
@@ -110,17 +121,27 @@
     <a class="dismiss">🗙</a>
 </div>
 
+<div id="layout-grid">
+    @CustomRender
+</div>
+
+<p id="macrosEnabledText">Macros are @(MacrosEnabled ? "" : "not ")enabled</p>
 @code {
     // State
     private RenderFragment? CustomRender { get; set; }
     private RenderFragment? SelectOptions { get; set; }
     [Parameter]
     public Guid PageID { get; set; } = Guid.Empty;
+    private bool MacrosEnabled = true;
+    [Parameter]
+    public EventCallback<bool> MacrosEnabledChanged { get; set; }
     private Page Page_ = new Page();
     private InputTextArea? CopyArea;
     private string CopyAreaValue = "";
     private bool CopyAreaVisible = false;
+    private MacrosModal? _macrosModal;
     private DotNetObjectReference<MainLayout>? ObjectReference;
+    private IJSObjectReference? _hotkeysModule;
     private bool RegisterComponents = false;
     private Timer PageSaveTimer;
     private List<string> ComponentNames = new();
@@ -163,7 +184,11 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
+        {
             await _IJSRuntime.InvokeVoidAsync("components.setDotNetComponent", ObjectReference);
+            _hotkeysModule = await _IJSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/hotkeys.js");
+            await _hotkeysModule.InvokeVoidAsync("register", ObjectReference);
+        }
         if (firstRender || RegisterComponents)
         {
             await _IJSRuntime.InvokeVoidAsync("components.registerComponents");
@@ -279,6 +304,87 @@
 
         RegisterComponents = true;
         await InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
+    public Task HandleDocumentKeyDown(string key) => HandleKeyDown(new KeyboardEventArgs { Key = key });
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (!MacrosEnabled) return;
+        await using DatabaseContext databaseContext =
+            await _dbContextFactory.CreateDbContextAsync();
+
+        var keybind = await databaseContext.Keybinds.FirstOrDefaultAsync();
+        if (keybind is null)
+            return;
+
+        List<Guid> pageIds = await databaseContext.Pages
+            .OrderBy(page => page.Name)
+            .Select(page => page.ID)
+            .ToListAsync();
+
+        int index = pageIds.IndexOf(PageID);
+
+        if (e.Key == keybind.MoveLeft)
+        {
+            index = index > -1 ? index - 1 : pageIds.Count - 1;
+            await Navigate(index == -1 ? Guid.Empty : pageIds[index]);
+            return;
+        }
+        else if (e.Key == keybind.MoveRight)
+        {
+            index = index < pageIds.Count - 1 ? index + 1 : -1;
+            await Navigate(index == -1 ? Guid.Empty : pageIds[index]);
+            return;
+        }
+        else if (e.Key == keybind.PacketToggle)
+        {
+            OpService.ToggleAllStates();
+            return;
+        }
+        else if (e.Key == keybind.NewComponent)
+        {
+            await NewComponent();
+        }
+        else if (e.Key == keybind.Resubscribe)
+        {
+            _RoveCommService.SubscribeAll();
+        }
+        else if (e.Key == keybind.NewPage)
+        {
+            await NewPage();
+        }
+        else if (e.Key == keybind.DeletePage)
+        {
+            await DeletePage();
+        }
+        else if (e.Key == keybind.OpenCopyArea)
+        {
+            OpenCopyArea();
+            await InvokeAsync(StateHasChanged);
+        }
+        else if (e.Key == keybind.OpenMacrosModal)
+        {
+            await OpenMacrosModal();
+        }
+        else if (e.Key == keybind.SavePage)
+        {
+            await SavePage();
+        }
+        else if (e.Key == keybind.Luna)
+        {
+            _luna = !_luna;
+            await InvokeAsync(StateHasChanged);
+        }
+        else if (e.Key == keybind.ToggleLightMode)
+        {
+            await ToggleLightMode();
+        }
+        else
+        {
+            return;
+        }
     }
 
     private RenderFragment CreateSelectOptions() => async builder =>
@@ -407,6 +513,14 @@
         CopyAreaVisible = true;
     }
 
+    private async Task OpenMacrosModal()
+    {
+        if (_macrosModal is not null)
+        {
+            await _macrosModal.OpenAsync();
+        }
+    }
+
     private async Task ImportPage()
     {
         CopyAreaVisible = false;
@@ -423,11 +537,38 @@
         await SavePage();
     }
 
-    void IDisposable.Dispose()
+    private async Task Switch()
+    {
+        MacrosEnabled = !MacrosEnabled;
+        await MacrosEnabledChanged.InvokeAsync(MacrosEnabled);
+    }
+
+    async ValueTask IAsyncDisposable.DisposeAsync()
     {
         _databaseService.UnsubscribeFromEntityChanges(typeof(Page), PageID, PageChanged);
         _databaseService.UnsubscribeFromEntityDeleted(typeof(Page), PageID, PageChanged);
         _databaseService.UnsubscribeFromTableChanges(typeof(Page), TableChanged);
+        PageSaveTimer.Dispose();
+
+        if (_hotkeysModule is not null)
+        {
+            try
+            {
+                await _hotkeysModule.InvokeVoidAsync("dispose");
+            }
+            catch (Microsoft.JSInterop.JSDisconnectedException)
+            {
+            }
+
+            try
+            {
+                await _hotkeysModule.DisposeAsync();
+            }
+            catch (Microsoft.JSInterop.JSDisconnectedException)
+            {
+            }
+        }
+
         ObjectReference?.Dispose();
     }
 }
