@@ -1,38 +1,97 @@
 .drive {
+    container-type: size;
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
-    grid-template-areas:
-        "left-backward left-backward left-forward left-forward"
-        "right-backward right-backward right-forward right-forward"
-        "deadzone-input deadzone-input deadzone deadzone"
-        "drivespeed-input drivespeed-input drivespeed-buttons drivespeed-buttons";
-    place-items: center;
-    height: unset;
+    grid-auto-flow: row;
+    grid-auto-rows: minmax(0, 1fr);
+    grid-auto-columns: minmax(0, 1fr);
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
 }
 
-.drive>p {
+.drive-telemetry-mantis {
+    container-type: size;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    grid-template-areas:
+        "left-forward right-forward"
+        "left-backward right-backward";
+    place-items: center;
+}
+
+.drive-telemetry-mantis progress {
+    writing-mode: vertical-lr;
+    width: 20%;
+    height: 100%;
+    margin: 0;
+}
+
+.drive-telemetry-swerve {
+    container-type: size;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.drive-telemetry-swerve ::deep svg {
+    width: 100cqmin;
+    height: 100cqmin;
+    display: block;
+}
+
+.drive-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+        "deadzone-input deadzone"
+        "drivespeed-input drivespeed-buttons";
+    place-items: center;
+}
+
+@container (aspect-ratio > 1 / 1) {
+    .drive {
+        grid-template-rows: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .drive-telemetry-mantis,
+    .drive-telemetry-swerve {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .drive-controls {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+
+.drive p {
     align-content: center;
 }
 
-.drive>progress {
+.drive progress {
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
-    border: 2px solid #000;
     background-color: #333;
 }
 
-.drive>progress[value]::-webkit-progress-bar {
+.drive progress[value]::-webkit-progress-bar {
     background-color: #333;
     border-radius: 0px;
 }
 
-.drive>progress[value]::-moz-progress-bar {
+.drive progress[value]::-moz-progress-bar {
     background-color: #00f;
     border-radius: 0;
 }
 
-.drive>progress[value]::-webkit-progress-value {
+.drive progress[value]::-webkit-progress-value {
     background-color: #00f;
     border-radius: 0;
 }

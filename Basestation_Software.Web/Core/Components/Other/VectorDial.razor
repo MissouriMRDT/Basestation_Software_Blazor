@@ -1,0 +1,64 @@
+﻿@attribute [ComponentAttributes.Ignore]
+@using System.Globalization;
+
+<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" class="vector-dial">
+    <defs>
+        <clipPath id="@_clipId">
+            <path d="@WedgePath" />
+        </clipPath>
+    </defs>
+
+    <g transform="rotate(@AngleDeg.ToString(CultureInfo.InvariantCulture) 50 50)">
+        <path d="@WedgePath" fill="#333" />
+
+        <g clip-path="url(#@_clipId)">
+            <rect x="0"
+                  y="@FillY.ToString(CultureInfo.InvariantCulture)"
+                  width="100"
+                  height="@FillHeight.ToString(CultureInfo.InvariantCulture)"
+                  fill="#00f" />
+        </g>
+    </g>
+
+    <circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="1" vector-effect="non-scaling-stroke"/>
+
+    <circle cx="50" cy="50" r="2" fill="#fff" />
+</svg>
+
+@code {
+    [Parameter] public double AngleDeg { get; set; }
+    [Parameter] public double Value { get; set; }
+    [Parameter] public double Max { get; set; } = 1.0;
+
+    private readonly string _clipId = $"swerve-wedge-{Guid.NewGuid():N}";
+
+    private const double Cx = 50.0;
+    private const double Cy = 50.0;
+    private const double RInner = 6.0;
+    private const double ROuter = 46.0;
+    private const double HalfAngleDeg = 12.0;
+
+    private static string WedgePath { get; } = BuildWedgePath();
+
+    private static string BuildWedgePath()
+    {
+        double aLeft = (-90.0 - HalfAngleDeg) * Math.PI / 180.0;
+        double aRight = (-90.0 + HalfAngleDeg) * Math.PI / 180.0;
+
+        double ix1 = Cx + RInner * Math.Cos(aLeft);
+        double iy1 = Cy + RInner * Math.Sin(aLeft);
+        double ox1 = Cx + ROuter * Math.Cos(aLeft);
+        double oy1 = Cy + ROuter * Math.Sin(aLeft);
+        double ox2 = Cx + ROuter * Math.Cos(aRight);
+        double oy2 = Cy + ROuter * Math.Sin(aRight);
+        double ix2 = Cx + RInner * Math.Cos(aRight);
+        double iy2 = Cy + RInner * Math.Sin(aRight);
+
+        return string.Create(CultureInfo.InvariantCulture,
+            $"M {ix1:F2} {iy1:F2} L {ox1:F2} {oy1:F2} A {ROuter:F2} {ROuter:F2} 0 0 1 {ox2:F2} {oy2:F2} L {ix2:F2} {iy2:F2} A {RInner:F2} {RInner:F2} 0 0 0 {ix1:F2} {iy1:F2} Z");
+    }
+
+    private double Normalized => Max > 0 ? Math.Clamp(Value / Max, 0.0, 1.0) : 0.0;
+    private double FillHeight => Normalized * (ROuter - RInner);
+    private double FillY => (Cy - RInner) - FillHeight;
+}
